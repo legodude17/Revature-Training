@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -105,6 +106,16 @@ public class TestOperations {
         verify(sc).nextInt();
         BankOperations.VIEW_CUSTOMER_DETAILS.execute(conn);
 
+        verify(conn).queryCustomer(5);
+    }
+
+    @Test
+    void testViewCustomerDetailsNotExisting() throws InvalidAccountException, InsufficientBalanceException {
+        when(sc.nextInt()).thenReturn(5);
+        when(conn.queryCustomer(5)).thenReturn(null);
+        BankOperations.VIEW_CUSTOMER_DETAILS.getInput(sc);
+        verify(sc).nextInt();
+        assertThrows(InvalidAccountException.class, () -> BankOperations.VIEW_CUSTOMER_DETAILS.execute(conn));
         verify(conn).queryCustomer(5);
     }
 
