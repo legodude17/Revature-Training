@@ -1,6 +1,7 @@
 package com.banking.operations;
 
-import java.time.LocalDate;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.Scanner;
 
 import com.banking.database.DBConnection;
@@ -39,7 +40,7 @@ public abstract class BankOperationWithAccount extends BankOperation {
                 type,
                 amount,
                 null,
-                LocalDate.now());
+                Timestamp.from(Instant.now()));
 
         conn.insertTransaction(newTransaction);
     }

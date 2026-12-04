@@ -1,6 +1,6 @@
 package com.banking.model;
 
-import java.time.LocalDate;
+import java.sql.Timestamp;
 
 public class Transaction {
     public int id;
@@ -8,9 +8,9 @@ public class Transaction {
     public TransactionType type;
     public double amount;
     public String reference;
-    public LocalDate date;
+    public Timestamp date;
 
-    public Transaction(int id, long account_number, TransactionType type, double amount, String reference, LocalDate date) {
+    public Transaction(int id, long account_number, TransactionType type, double amount, String reference, Timestamp date) {
         this.id = id;
         this.account_number = account_number;
         this.type = type;

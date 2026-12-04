@@ -1,6 +1,7 @@
 package com.banking.operations;
 
-import java.time.LocalDate;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.Scanner;
 
@@ -55,7 +56,7 @@ public class TransferOperation extends BankOperation {
         toAccount.balance += amount;
 
         String reference = UUID.randomUUID().toString();
-        LocalDate now = LocalDate.now();
+        Timestamp now = Timestamp.from(Instant.now());
         conn.insertTransaction(new Transaction(
                 (int) Math.round(Math.random() * 10000000), fromAccountNum, TransactionType.TRANSFER, -amount, reference, now));
         conn.insertTransaction(new Transaction(

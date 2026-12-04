@@ -12,6 +12,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.sql.Date;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Scanner;
@@ -332,8 +334,8 @@ public class TestOperations {
     void testViewTransactionHistory() throws InvalidAccountException, InsufficientBalanceException, InvalidCustomerException {
         Account account = new CurrentAccount(123, 1, 100, Date.valueOf(LocalDate.now()));
         List<Transaction> history = List.of(
-                new Transaction(1, 123, TransactionType.DEPOSIT, 50, null, LocalDate.now()),
-                new Transaction(2, 123, TransactionType.TRANSFER, -10, "ref-1", LocalDate.now()));
+                new Transaction(1, 123, TransactionType.DEPOSIT, 50, null, Timestamp.from(Instant.now())),
+                new Transaction(2, 123, TransactionType.TRANSFER, -10, "ref-1", Timestamp.from(Instant.now())));
         when(sc.nextLong()).thenReturn(123L);
         when(conn.queryAccount(123)).thenReturn(account);
         when(conn.queryTransactionsByAccount(123)).thenReturn(history);
