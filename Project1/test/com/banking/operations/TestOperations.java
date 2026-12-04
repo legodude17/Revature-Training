@@ -12,6 +12,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Scanner;
@@ -78,7 +79,7 @@ public class TestOperations {
         assertTrue(a instanceof CurrentAccount);
         assertEquals(42, a.customer_id);
         assertEquals(0, a.balance);
-        assertEquals(LocalDate.now(), a.created_date);
+        assertEquals(Date.valueOf(LocalDate.now()), a.created_date);
     }
 
     @Test
@@ -123,7 +124,7 @@ public class TestOperations {
 
     @Test
     void testDeposit() throws InvalidAccountException, InsufficientBalanceException {
-        Account account = new CurrentAccount(123, 1, 100, LocalDate.now());
+        Account account = new CurrentAccount(123, 1, 100, Date.valueOf(LocalDate.now()));
         when(sc.nextLong()).thenReturn(123L);
         when(sc.nextDouble()).thenReturn(50.0);
         when(conn.queryAccount(123)).thenReturn(account);
@@ -144,7 +145,7 @@ public class TestOperations {
 
     @Test
     void testDepositNonPositiveAmount() throws InvalidAccountException, InsufficientBalanceException {
-        Account account = new CurrentAccount(123, 1, 100, LocalDate.now());
+        Account account = new CurrentAccount(123, 1, 100, Date.valueOf(LocalDate.now()));
         when(sc.nextLong()).thenReturn(123L);
         when(sc.nextDouble()).thenReturn(-5.0);
         when(conn.queryAccount(123)).thenReturn(account);
@@ -170,7 +171,7 @@ public class TestOperations {
 
     @Test
     void testWithdraw() throws InvalidAccountException, InsufficientBalanceException {
-        Account account = new CurrentAccount(123, 1, 100, LocalDate.now());
+        Account account = new CurrentAccount(123, 1, 100, Date.valueOf(LocalDate.now()));
         when(sc.nextLong()).thenReturn(123L);
         when(sc.nextDouble()).thenReturn(40.0);
         when(conn.queryAccount(123)).thenReturn(account);
@@ -190,7 +191,7 @@ public class TestOperations {
 
     @Test
     void testWithdrawInsufficientFunds() {
-        Account account = new CurrentAccount(123, 1, 10, LocalDate.now());
+        Account account = new CurrentAccount(123, 1, 10, Date.valueOf(LocalDate.now()));
         when(sc.nextLong()).thenReturn(123L);
         when(sc.nextDouble()).thenReturn(40.0);
         when(conn.queryAccount(123)).thenReturn(account);
@@ -215,7 +216,7 @@ public class TestOperations {
 
     @Test
     void testCheckBalance() throws InvalidAccountException, InsufficientBalanceException {
-        Account account = new SavingsAccount(123, 1, 100, LocalDate.now());
+        Account account = new SavingsAccount(123, 1, 100, Date.valueOf(LocalDate.now()));
         when(sc.nextLong()).thenReturn(123L);
         when(conn.queryAccount(123)).thenReturn(account);
         BankOperations.CHECK_BALANCE.getInput(sc);
@@ -240,8 +241,8 @@ public class TestOperations {
 
     @Test
     void testTransfer() throws InvalidAccountException, InsufficientBalanceException {
-        Account from = new CurrentAccount(1, 1, 100, LocalDate.now());
-        Account to = new SavingsAccount(2, 2, 20, LocalDate.now());
+        Account from = new CurrentAccount(1, 1, 100, Date.valueOf(LocalDate.now()));
+        Account to = new SavingsAccount(2, 2, 20, Date.valueOf(LocalDate.now()));
         when(sc.nextLong()).thenReturn(1L, 2L);
         when(sc.nextDouble()).thenReturn(30.0);
         when(conn.queryAccount(1)).thenReturn(from);
@@ -275,7 +276,7 @@ public class TestOperations {
         when(sc.nextLong()).thenReturn(1L, 2L);
         when(sc.nextDouble()).thenReturn(30.0);
         when(conn.queryAccount(1)).thenReturn(null);
-        when(conn.queryAccount(2)).thenReturn(new SavingsAccount(2, 2, 20, LocalDate.now()));
+        when(conn.queryAccount(2)).thenReturn(new SavingsAccount(2, 2, 20, Date.valueOf(LocalDate.now())));
         BankOperations.TRANSFER.getInput(sc);
 
         assertThrows(InvalidAccountException.class, () -> BankOperations.TRANSFER.execute(conn));
@@ -284,7 +285,7 @@ public class TestOperations {
 
     @Test
     void testTransferInvalidReceiver() {
-        Account from = new CurrentAccount(1, 1, 100, LocalDate.now());
+        Account from = new CurrentAccount(1, 1, 100, Date.valueOf(LocalDate.now()));
         when(sc.nextLong()).thenReturn(1L, 2L);
         when(sc.nextDouble()).thenReturn(30.0);
         when(conn.queryAccount(1)).thenReturn(from);
@@ -298,7 +299,7 @@ public class TestOperations {
 
     @Test
     void testTransferSameAccount() {
-        Account acc = new CurrentAccount(1, 1, 100, LocalDate.now());
+        Account acc = new CurrentAccount(1, 1, 100, Date.valueOf(LocalDate.now()));
         when(sc.nextLong()).thenReturn(1L, 1L);
         when(sc.nextDouble()).thenReturn(30.0);
         when(conn.queryAccount(1)).thenReturn(acc);
@@ -311,8 +312,8 @@ public class TestOperations {
 
     @Test
     void testTransferInsufficientFunds() {
-        Account from = new CurrentAccount(1, 1, 10, LocalDate.now());
-        Account to = new SavingsAccount(2, 2, 20, LocalDate.now());
+        Account from = new CurrentAccount(1, 1, 10, Date.valueOf(LocalDate.now()));
+        Account to = new SavingsAccount(2, 2, 20, Date.valueOf(LocalDate.now()));
         when(sc.nextLong()).thenReturn(1L, 2L);
         when(sc.nextDouble()).thenReturn(30.0);
         when(conn.queryAccount(1)).thenReturn(from);
@@ -329,7 +330,7 @@ public class TestOperations {
 
     @Test
     void testViewTransactionHistory() throws InvalidAccountException, InsufficientBalanceException {
-        Account account = new CurrentAccount(123, 1, 100, LocalDate.now());
+        Account account = new CurrentAccount(123, 1, 100, Date.valueOf(LocalDate.now()));
         List<Transaction> history = List.of(
                 new Transaction(1, 123, TransactionType.DEPOSIT, 50, null, LocalDate.now()),
                 new Transaction(2, 123, TransactionType.TRANSFER, -10, "ref-1", LocalDate.now()));

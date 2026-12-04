@@ -1,5 +1,6 @@
 package com.banking.operations;
 
+import java.sql.Date;
 import java.time.LocalDate;
 import java.util.Scanner;
 
@@ -28,9 +29,9 @@ public class CreateAccountOperation extends BankOperation {
         Account newAccount;
         long accountNumber = Math.round(Math.random() * 10000000);
         if (accountType) {
-            newAccount = new CurrentAccount(accountNumber, customerId, 0, LocalDate.now());
+            newAccount = new CurrentAccount(accountNumber, customerId, 0, Date.valueOf(LocalDate.now()));
         } else {
-            newAccount = new SavingsAccount(accountNumber, customerId, 0, LocalDate.now());
+            newAccount = new SavingsAccount(accountNumber, customerId, 0, Date.valueOf(LocalDate.now()));
         }
 
         conn.insertAccount(newAccount);
