@@ -3,7 +3,7 @@ package com.banking.operations;
 import java.util.Scanner;
 
 import com.banking.database.DBConnection;
-import com.banking.exception.InvalidAccountException;
+import com.banking.exception.InvalidCustomerException;
 import com.banking.model.Customer;
 
 public class ViewCustomerDetailsOperation extends BankOperation {
@@ -16,11 +16,11 @@ public class ViewCustomerDetailsOperation extends BankOperation {
     }
 
     @Override
-    public void execute(DBConnection conn) throws InvalidAccountException {
+    public void execute(DBConnection conn) throws InvalidCustomerException {
         System.out.println("Customer ID: " + customerId);
         Customer customer = conn.queryCustomer(customerId);
         if (customer == null) {
-            throw new InvalidAccountException("That customer does not exist.");
+            throw new InvalidCustomerException();
         }
         System.out.println("Name: " + customer.name);
         System.out.println("Email: " + customer.email);

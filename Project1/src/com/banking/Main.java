@@ -6,6 +6,7 @@ import java.util.Scanner;
 import com.banking.database.DBConnection;
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.InvalidAccountException;
+import com.banking.exception.InvalidCustomerException;
 import com.banking.operations.BankOperation;
 
 public class Main {
@@ -77,7 +78,7 @@ public class Main {
 
             try {
                 operation.execute(conn);
-            } catch (InvalidAccountException | InsufficientBalanceException e) {
+            } catch (InvalidAccountException | InsufficientBalanceException | InvalidCustomerException e) {
                 System.out.println(e.getMessage());
             }
         }

@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -27,6 +26,7 @@ import com.banking.BankOperations;
 import com.banking.database.DBConnection;
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.InvalidAccountException;
+import com.banking.exception.InvalidCustomerException;
 import com.banking.model.Account;
 import com.banking.model.CurrentAccount;
 import com.banking.model.Customer;
@@ -46,7 +46,7 @@ public class TestOperations {
     }
 
     @Test
-    void testCreateCustomer() throws InvalidAccountException, InsufficientBalanceException {
+    void testCreateCustomer() throws InvalidAccountException, InsufficientBalanceException, InvalidCustomerException {
         when(sc.nextLine()).thenReturn("John", "john@mail.com", "111-111-1111");
         BankOperations.CREATE_CUSTOMER.getInput(sc);
         verify(sc, times(3)).nextLine();
@@ -64,7 +64,7 @@ public class TestOperations {
     // ---------- CREATE_ACCOUNT ----------
 
     @Test
-    void testCreateCurrentAccount() throws InvalidAccountException, InsufficientBalanceException {
+    void testCreateCurrentAccount() throws InvalidAccountException, InsufficientBalanceException, InvalidCustomerException {
         when(sc.nextInt()).thenReturn(42);
         when(sc.nextBoolean()).thenReturn(true);
         BankOperations.CREATE_ACCOUNT.getInput(sc);
@@ -83,7 +83,7 @@ public class TestOperations {
     }
 
     @Test
-    void testCreateSavingsAccount() throws InvalidAccountException, InsufficientBalanceException {
+    void testCreateSavingsAccount() throws InvalidAccountException, InsufficientBalanceException, InvalidCustomerException {
         when(sc.nextInt()).thenReturn(7);
         when(sc.nextBoolean()).thenReturn(false);
         BankOperations.CREATE_ACCOUNT.getInput(sc);
@@ -100,7 +100,7 @@ public class TestOperations {
     // ---------- VIEW_CUSTOMER_DETAILS ----------
 
     @Test
-    void testViewCustomerDetails() throws InvalidAccountException, InsufficientBalanceException {
+    void testViewCustomerDetails() throws InvalidAccountException, InsufficientBalanceException, InvalidCustomerException {
         when(sc.nextInt()).thenReturn(5);
         when(conn.queryCustomer(5)).thenReturn(new Customer(5, "John", "john@mail.com", "111-111-1111"));
         BankOperations.VIEW_CUSTOMER_DETAILS.getInput(sc);
@@ -123,7 +123,7 @@ public class TestOperations {
     // ---------- DEPOSIT ----------
 
     @Test
-    void testDeposit() throws InvalidAccountException, InsufficientBalanceException {
+    void testDeposit() throws InvalidAccountException, InsufficientBalanceException, InvalidCustomerException {
         Account account = new CurrentAccount(123, 1, 100, Date.valueOf(LocalDate.now()));
         when(sc.nextLong()).thenReturn(123L);
         when(sc.nextDouble()).thenReturn(50.0);
@@ -144,7 +144,7 @@ public class TestOperations {
     }
 
     @Test
-    void testDepositNonPositiveAmount() throws InvalidAccountException, InsufficientBalanceException {
+    void testDepositNonPositiveAmount() throws InvalidAccountException, InsufficientBalanceException, InvalidCustomerException {
         Account account = new CurrentAccount(123, 1, 100, Date.valueOf(LocalDate.now()));
         when(sc.nextLong()).thenReturn(123L);
         when(sc.nextDouble()).thenReturn(-5.0);
@@ -170,7 +170,7 @@ public class TestOperations {
     // ---------- WITHDRAW ----------
 
     @Test
-    void testWithdraw() throws InvalidAccountException, InsufficientBalanceException {
+    void testWithdraw() throws InvalidAccountException, InsufficientBalanceException, InvalidCustomerException {
         Account account = new CurrentAccount(123, 1, 100, Date.valueOf(LocalDate.now()));
         when(sc.nextLong()).thenReturn(123L);
         when(sc.nextDouble()).thenReturn(40.0);
@@ -215,7 +215,7 @@ public class TestOperations {
     // ---------- CHECK_BALANCE ----------
 
     @Test
-    void testCheckBalance() throws InvalidAccountException, InsufficientBalanceException {
+    void testCheckBalance() throws InvalidAccountException, InsufficientBalanceException, InvalidCustomerException {
         Account account = new SavingsAccount(123, 1, 100, Date.valueOf(LocalDate.now()));
         when(sc.nextLong()).thenReturn(123L);
         when(conn.queryAccount(123)).thenReturn(account);
@@ -240,7 +240,7 @@ public class TestOperations {
     // ---------- TRANSFER ----------
 
     @Test
-    void testTransfer() throws InvalidAccountException, InsufficientBalanceException {
+    void testTransfer() throws InvalidAccountException, InsufficientBalanceException, InvalidCustomerException {
         Account from = new CurrentAccount(1, 1, 100, Date.valueOf(LocalDate.now()));
         Account to = new SavingsAccount(2, 2, 20, Date.valueOf(LocalDate.now()));
         when(sc.nextLong()).thenReturn(1L, 2L);
@@ -329,7 +329,7 @@ public class TestOperations {
     // ---------- VIEW_TRANSACTION_HISTORY ----------
 
     @Test
-    void testViewTransactionHistory() throws InvalidAccountException, InsufficientBalanceException {
+    void testViewTransactionHistory() throws InvalidAccountException, InsufficientBalanceException, InvalidCustomerException {
         Account account = new CurrentAccount(123, 1, 100, Date.valueOf(LocalDate.now()));
         List<Transaction> history = List.of(
                 new Transaction(1, 123, TransactionType.DEPOSIT, 50, null, LocalDate.now()),

@@ -5,9 +5,10 @@ import java.util.Scanner;
 import com.banking.database.DBConnection;
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.InvalidAccountException;
+import com.banking.exception.InvalidCustomerException;
 
 public abstract class BankOperation {
     public abstract void getInput(Scanner sc);
 
-    public abstract void execute(DBConnection conn) throws InvalidAccountException, InsufficientBalanceException;
+    public abstract void execute(DBConnection conn) throws InvalidAccountException, InsufficientBalanceException, InvalidCustomerException;
 }
