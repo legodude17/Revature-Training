@@ -1,33 +1,65 @@
 package com.banking.database;
 
+import com.banking.exception.DatabaseException;
 import com.banking.model.Account;
 import com.banking.model.Customer;
 import com.banking.model.Transaction;
 
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
 /**
  * Placeholder data layer. Currently backed by in-memory lists; will later be
  * replaced with a real database connection while keeping the same method signatures.
  */
 public class DBConnection {
-    private final List<Account> accounts = new ArrayList<>();
-    private final List<Customer> customers = new ArrayList<>();
-    private final List<Transaction> transactions = new ArrayList<>();
+    public DBConnection() { }
 
-    public DBConnection() {
+    public void close() { }
 
-    }
-
-    public void close() {
-        
+    private Connection getConnection() {
+        String url, user, pswd;
+        try (var in = new FileInputStream("db.cfg"); Scanner sc = new Scanner(in);) {
+            url = sc.nextLine();
+            user = sc.nextLine();
+            pswd = sc.nextLine();
+        } catch (FileNotFoundException e) {
+            throw new DatabaseException(e);
+        } catch (IOException e) {
+            throw new DatabaseException(e);
+        }
+        try {
+            return DriverManager.getConnection(url, user, pswd);
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
     }
 
     // ---------- Account ----------
 
     public void insertAccount(Account account) {
-        accounts.add(account);
+        String sql = "INSERT INTO accounts VALUES (?, ?, ?, ?, ?);";
+
+        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+            stmt.setLong(1, account.account_number);
+            stmt.setInt(2, account.customer_id);
+            stmt.setString(3, account.getType());
+            stmt.setDouble(4, account.balance);
+            stmt.setDate(5, account.created_date);
+            if (stmt.executeUpdate() != 1) {
+                throw new DatabaseException("Update did not change 1 row!");
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
     }
 
     public Account queryAccount(long accountNumber) {
