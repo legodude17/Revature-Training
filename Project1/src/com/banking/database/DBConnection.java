@@ -9,8 +9,6 @@ import com.banking.model.Transaction;
 import com.banking.model.TransactionType;
 
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -24,12 +22,10 @@ import java.util.Scanner;
  * Placeholder data layer. Currently backed by in-memory lists; will later be
  * replaced with a real database connection while keeping the same method signatures.
  */
-public class DBConnection {
-    public DBConnection() { }
+public class DBConnection implements AutoCloseable {
+    private Connection conn;
 
-    public void close() { }
-
-    private Connection getConnection() throws DatabaseException {
+    public DBConnection() throws DatabaseException {
         String url, user, pswd;
         try (var in = new FileInputStream("db.cfg"); Scanner sc = new Scanner(in);) {
             url = sc.nextLine();
@@ -39,7 +35,32 @@ public class DBConnection {
             throw new DatabaseException(e);
         }
         try {
-            return DriverManager.getConnection(url, user, pswd);
+            this.conn = DriverManager.getConnection(url, user, pswd);
+            this.conn.setAutoCommit(false);
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
+    }
+
+    public void commit() throws DatabaseException {
+        try {
+            conn.commit();
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
+    }
+
+    public void rollback() throws DatabaseException {
+        try {
+            conn.rollback();
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
+    }
+
+    public void close() throws DatabaseException { 
+        try {
+            conn.close();
         } catch (SQLException e) {
             throw new DatabaseException(e);
         }
@@ -50,7 +71,7 @@ public class DBConnection {
     public void insertAccount(Account account) throws DatabaseException {
         String sql = "INSERT INTO accounts VALUES (?, ?, ?, ?, ?);";
 
-        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+        try (var stmt = conn.prepareStatement(sql);) {
             stmt.setLong(1, account.account_number);
             stmt.setInt(2, account.customer_id);
             stmt.setString(3, account.getType());
@@ -67,7 +88,7 @@ public class DBConnection {
     public Account queryAccount(long accountNumber) throws DatabaseException {
         String sql = "SELECT * FROM accounts WHERE account_number = ?";
 
-        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+        try (var stmt = conn.prepareStatement(sql);) {
             stmt.setLong(1, accountNumber);
             try (ResultSet result = stmt.executeQuery();) {
                 if (result.next()) {
@@ -84,7 +105,7 @@ public class DBConnection {
     public void updateAccount(Account account) throws DatabaseException {
         String sql = "UPDATE accounts SET balance = ? WHERE account_number = ?";
 
-        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+        try (var stmt = conn.prepareStatement(sql);) {
             stmt.setDouble(1, account.balance);
             stmt.setLong(2, account.account_number);
             if (stmt.executeUpdate() != 1) {
@@ -114,7 +135,7 @@ public class DBConnection {
         String sql = "SELECT * FROM accounts WHERE customer_id = ?";
 
         List<Account> accounts = new ArrayList<>();
-        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+        try (var stmt = conn.prepareStatement(sql);) {
             stmt.setLong(1, customerId);
             try (ResultSet result = stmt.executeQuery();) {
                 while (result.next()) {
@@ -131,7 +152,7 @@ public class DBConnection {
         String sql = "SELECT * FROM accounts";
 
         List<Account> accounts = new ArrayList<>();
-        try (var conn = getConnection(); var stmt = conn.createStatement();) {
+        try (var stmt = conn.createStatement();) {
             try (ResultSet result = stmt.executeQuery(sql);) {
                 while (result.next()) {
                     accounts.add(accountFromRow(result));
@@ -146,7 +167,7 @@ public class DBConnection {
     public boolean deleteAccount(long accountNumber) throws DatabaseException {
         String sql = "DELETE FROM accounts WHERE account_number = ?;";
 
-        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+        try (var stmt = conn.prepareStatement(sql);) {
             stmt.setLong(1, accountNumber);
             return stmt.executeUpdate() == 1;
         } catch (SQLException e) {
@@ -159,7 +180,7 @@ public class DBConnection {
     public void insertCustomer(Customer customer) throws DatabaseException {
         String sql = "INSERT INTO customers VALUES (?, ?, ?, ?);";
 
-        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+        try (var stmt = conn.prepareStatement(sql);) {
             stmt.setInt(1, customer.id);
             stmt.setString(2, customer.name);
             stmt.setString(3, customer.email);
@@ -175,7 +196,7 @@ public class DBConnection {
     public Customer queryCustomer(int id) throws DatabaseException {
         String sql = "SELECT * FROM customers WHERE customer_id = ?";
 
-        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+        try (var stmt = conn.prepareStatement(sql);) {
             stmt.setInt(1, id);
             try (ResultSet result = stmt.executeQuery();) {
                 if (result.next()) {
@@ -201,7 +222,7 @@ public class DBConnection {
         String sql = "SELECT * FROM customers";
 
         List<Customer> customers = new ArrayList<>();
-        try (var conn = getConnection(); var stmt = conn.createStatement();) {
+        try (var stmt = conn.createStatement();) {
             try (ResultSet result = stmt.executeQuery(sql);) {
                 while (result.next()) {
                     customers.add(customerFromRow(result));
@@ -216,7 +237,7 @@ public class DBConnection {
     public boolean deleteCustomer(int id) throws DatabaseException {
         String sql = "DELETE FROM accounts WHERE account_number = ?;";
 
-        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+        try (var stmt = conn.prepareStatement(sql);) {
             stmt.setInt(1, id);
             return stmt.executeUpdate() == 1;
         } catch (SQLException e) {
@@ -229,7 +250,7 @@ public class DBConnection {
     public void insertTransaction(Transaction transaction) throws DatabaseException {
         String sql = "INSERT INTO transactions VALUES (?, ?, ?, ?, ?, ?);";
 
-        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+        try (var stmt = conn.prepareStatement(sql);) {
             stmt.setInt(1, transaction.id);
             stmt.setLong(2, transaction.account_number);
             stmt.setString(3, transaction.type.toString());
@@ -247,7 +268,7 @@ public class DBConnection {
     public Transaction queryTransaction(int id) throws DatabaseException {
         String sql = "SELECT * FROM transactions WHERE transaction_id = ?";
 
-        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+        try (var stmt = conn.prepareStatement(sql);) {
             stmt.setInt(1, id);
             try (ResultSet result = stmt.executeQuery();) {
                 if (result.next()) {
@@ -287,7 +308,7 @@ public class DBConnection {
         String sql = "SELECT * FROM transactions WHERE account_number = ?";
 
         List<Transaction> transactions = new ArrayList<>();
-        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+        try (var stmt = conn.prepareStatement(sql);) {
             stmt.setLong(1, accountNumber);
             try (ResultSet result = stmt.executeQuery();) {
                 while (result.next()) {
@@ -304,7 +325,7 @@ public class DBConnection {
         String sql = "SELECT * FROM transactions";
 
         List<Transaction> transactions = new ArrayList<>();
-        try (var conn = getConnection(); var stmt = conn.createStatement();) {
+        try (var stmt = conn.createStatement();) {
             try (ResultSet result = stmt.executeQuery(sql);) {
                 while (result.next()) {
                     transactions.add(transactionFromRow(result));
@@ -319,7 +340,7 @@ public class DBConnection {
     public boolean deleteTransaction(int id) throws DatabaseException {
         String sql = "DELETE FROM transactions WHERE transaction_id = ?;";
 
-        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+        try (var stmt = conn.prepareStatement(sql);) {
             stmt.setInt(1, id);
             return stmt.executeUpdate() == 1;
         } catch (SQLException e) {

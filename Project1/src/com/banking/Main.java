@@ -13,7 +13,6 @@ import com.banking.operations.BankOperation;
 public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        DBConnection conn = new DBConnection();
 
         mainLoop: while (true) {
             System.out.println("====================================");
@@ -77,14 +76,19 @@ public class Main {
 
             operation.getInput(scanner);
 
-            try {
-                operation.execute(conn);
-            } catch (InvalidAccountException | InsufficientBalanceException | InvalidCustomerException | DatabaseException e) {
+            try (var conn = new DBConnection();) {
+                try {
+                    operation.execute(conn);
+                    conn.commit();
+                } catch (InvalidAccountException | InsufficientBalanceException | InvalidCustomerException | DatabaseException e) {
+                    System.out.println(e.getMessage());
+                    conn.rollback();
+                }
+            } catch (DatabaseException e) {
                 System.out.println(e.getMessage());
             }
         }
 
         scanner.close();
-        conn.close();
     }
 }
