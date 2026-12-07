@@ -4,7 +4,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.sql.SQLException;
 
-public class DatabaseException extends RuntimeException {
+public class DatabaseException extends Exception {
     public DatabaseException(FileNotFoundException ex) {
         super(ex);
     }

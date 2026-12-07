@@ -2,8 +2,11 @@ package com.banking.database;
 
 import com.banking.exception.DatabaseException;
 import com.banking.model.Account;
+import com.banking.model.CurrentAccount;
 import com.banking.model.Customer;
+import com.banking.model.SavingsAccount;
 import com.banking.model.Transaction;
+import com.banking.model.TransactionType;
 
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -11,6 +14,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,14 +29,12 @@ public class DBConnection {
 
     public void close() { }
 
-    private Connection getConnection() {
+    private Connection getConnection() throws DatabaseException {
         String url, user, pswd;
         try (var in = new FileInputStream("db.cfg"); Scanner sc = new Scanner(in);) {
             url = sc.nextLine();
             user = sc.nextLine();
             pswd = sc.nextLine();
-        } catch (FileNotFoundException e) {
-            throw new DatabaseException(e);
         } catch (IOException e) {
             throw new DatabaseException(e);
         }
@@ -45,7 +47,7 @@ public class DBConnection {
 
     // ---------- Account ----------
 
-    public void insertAccount(Account account) {
+    public void insertAccount(Account account) throws DatabaseException {
         String sql = "INSERT INTO accounts VALUES (?, ?, ?, ?, ?);";
 
         try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
@@ -62,76 +64,266 @@ public class DBConnection {
         }
     }
 
-    public Account queryAccount(long accountNumber) {
-        for (Account a : accounts) {
-            if (a.account_number == accountNumber) return a;
+    public Account queryAccount(long accountNumber) throws DatabaseException {
+        String sql = "SELECT * FROM accounts WHERE account_number = ?";
+
+        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+            stmt.setLong(1, accountNumber);
+            try (ResultSet result = stmt.executeQuery();) {
+                if (result.next()) {
+                    return accountFromRow(result);
+                } else {
+                    return null;
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
-        return null;
     }
 
-    public List<Account> queryAccountsByCustomer(int customerId) {
-        List<Account> result = new ArrayList<>();
-        for (Account a : accounts) {
-            if (a.customer_id == customerId) result.add(a);
+    public void updateAccount(Account account) throws DatabaseException {
+        String sql = "UPDATE accounts SET balance = ? WHERE account_number = ?";
+
+        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+            stmt.setDouble(1, account.balance);
+            stmt.setLong(2, account.account_number);
+            if (stmt.executeUpdate() != 1) {
+                throw new DatabaseException("Update did not effect 1 row.");
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
-        return result;
     }
 
-    public List<Account> queryAllAccounts() {
-        return new ArrayList<>(accounts);
+    private Account accountFromRow(ResultSet result) throws DatabaseException {
+        try {
+            switch (result.getString("account_type")) {
+                case "Current":
+                    return new CurrentAccount(result.getLong("account_number"), result.getInt("customer_id"), result.getDouble("balance"), result.getDate("created_date"));
+                case "Savings":
+                    return new SavingsAccount(result.getLong("account_number"), result.getInt("customer_id"), result.getDouble("balance"), result.getDate("created_date"));
+                default:
+                    throw new DatabaseException("Invalid account type.");
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
     }
 
-    public boolean deleteAccount(long accountNumber) {
-        return accounts.removeIf(a -> a.account_number == accountNumber);
+    public List<Account> queryAccountsByCustomer(int customerId) throws DatabaseException {
+        String sql = "SELECT * FROM accounts WHERE customer_id = ?";
+
+        List<Account> accounts = new ArrayList<>();
+        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+            stmt.setLong(1, customerId);
+            try (ResultSet result = stmt.executeQuery();) {
+                while (result.next()) {
+                    accounts.add(accountFromRow(result));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
+        return accounts;
+    }
+
+    public List<Account> queryAllAccounts() throws DatabaseException {
+        String sql = "SELECT * FROM accounts";
+
+        List<Account> accounts = new ArrayList<>();
+        try (var conn = getConnection(); var stmt = conn.createStatement();) {
+            try (ResultSet result = stmt.executeQuery(sql);) {
+                while (result.next()) {
+                    accounts.add(accountFromRow(result));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
+        return accounts;
+    }
+
+    public boolean deleteAccount(long accountNumber) throws DatabaseException {
+        String sql = "DELETE FROM accounts WHERE account_number = ?;";
+
+        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+            stmt.setLong(1, accountNumber);
+            return stmt.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
     }
 
     // ---------- Customer ----------
 
-    public void insertCustomer(Customer customer) {
-        customers.add(customer);
-    }
+    public void insertCustomer(Customer customer) throws DatabaseException {
+        String sql = "INSERT INTO customers VALUES (?, ?, ?, ?);";
 
-    public Customer queryCustomer(int id) {
-        for (Customer c : customers) {
-            if (c.id == id) return c;
+        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+            stmt.setInt(1, customer.id);
+            stmt.setString(2, customer.name);
+            stmt.setString(3, customer.email);
+            stmt.setString(4, customer.phone);
+            if (stmt.executeUpdate() != 1) {
+                throw new DatabaseException("Update did not change 1 row!");
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
-        return null;
     }
 
-    public List<Customer> queryAllCustomers() {
-        return new ArrayList<>(customers);
+    public Customer queryCustomer(int id) throws DatabaseException {
+        String sql = "SELECT * FROM customers WHERE customer_id = ?";
+
+        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+            stmt.setInt(1, id);
+            try (ResultSet result = stmt.executeQuery();) {
+                if (result.next()) {
+                    return customerFromRow(result);
+                } else {
+                    return null;
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
     }
 
-    public boolean deleteCustomer(int id) {
-        return customers.removeIf(c -> c.id == id);
+    private Customer customerFromRow(ResultSet result) throws DatabaseException {
+        try {
+            return new Customer(result.getInt("customer_id"), result.getString("customer_name"), result.getString("email"), result.getString("phone"));
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
+    }
+
+    public List<Customer> queryAllCustomers() throws DatabaseException {
+        String sql = "SELECT * FROM customers";
+
+        List<Customer> customers = new ArrayList<>();
+        try (var conn = getConnection(); var stmt = conn.createStatement();) {
+            try (ResultSet result = stmt.executeQuery(sql);) {
+                while (result.next()) {
+                    customers.add(customerFromRow(result));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
+        return customers;
+    }
+
+    public boolean deleteCustomer(int id) throws DatabaseException {
+        String sql = "DELETE FROM accounts WHERE account_number = ?;";
+
+        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+            stmt.setInt(1, id);
+            return stmt.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
     }
 
     // ---------- Transaction ----------
 
-    public void insertTransaction(Transaction transaction) {
-        transactions.add(transaction);
-    }
+    public void insertTransaction(Transaction transaction) throws DatabaseException {
+        String sql = "INSERT INTO transactions VALUES (?, ?, ?, ?, ?, ?);";
 
-    public Transaction queryTransaction(int id) {
-        for (Transaction t : transactions) {
-            if (t.id == id) return t;
+        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+            stmt.setInt(1, transaction.id);
+            stmt.setLong(2, transaction.account_number);
+            stmt.setString(3, transaction.type.toString());
+            stmt.setDouble(4, transaction.amount);
+            stmt.setString(5, transaction.reference);
+            stmt.setTimestamp(6, transaction.date);
+            if (stmt.executeUpdate() != 1) {
+                throw new DatabaseException("Update did not change 1 row!");
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
-        return null;
     }
 
-    public List<Transaction> queryTransactionsByAccount(long accountNumber) {
-        List<Transaction> result = new ArrayList<>();
-        for (Transaction t : transactions) {
-            if (t.account_number == accountNumber) result.add(t);
+    public Transaction queryTransaction(int id) throws DatabaseException {
+        String sql = "SELECT * FROM transactions WHERE transaction_id = ?";
+
+        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+            stmt.setInt(1, id);
+            try (ResultSet result = stmt.executeQuery();) {
+                if (result.next()) {
+                    return transactionFromRow(result);
+                } else {
+                    return null;
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
         }
-        return result;
     }
 
-    public List<Transaction> queryAllTransactions() {
-        return new ArrayList<>(transactions);
+    private Transaction transactionFromRow(ResultSet result) throws DatabaseException {
+        try {
+            TransactionType type;
+            switch (result.getString("transaction_type")) {
+                case "DEPOSIT":
+                    type = TransactionType.DEPOSIT;
+                    break;
+                case "WITHDRAWAL":
+                    type = TransactionType.WITHDRAWAL;
+                    break;
+                case "TRANSFER":
+                    type = TransactionType.TRANSFER;
+                    break;
+                default:
+                    throw new DatabaseException("Unknown transaction type.");
+            }
+            return new Transaction(result.getInt("transaction_id"), result.getLong("account_number"), type, result.getDouble("amount"), result.getString("transaction_reference"), result.getTimestamp("transaction_date"));
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
     }
 
-    public boolean deleteTransaction(int id) {
-        return transactions.removeIf(t -> t.id == id);
+    public List<Transaction> queryTransactionsByAccount(long accountNumber) throws DatabaseException {
+        String sql = "SELECT * FROM transactions WHERE account_number = ?";
+
+        List<Transaction> transactions = new ArrayList<>();
+        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+            stmt.setLong(1, accountNumber);
+            try (ResultSet result = stmt.executeQuery();) {
+                while (result.next()) {
+                    transactions.add(transactionFromRow(result));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
+        return transactions;
+    }
+
+    public List<Transaction> queryAllTransactions() throws DatabaseException {
+        String sql = "SELECT * FROM transactions";
+
+        List<Transaction> transactions = new ArrayList<>();
+        try (var conn = getConnection(); var stmt = conn.createStatement();) {
+            try (ResultSet result = stmt.executeQuery(sql);) {
+                while (result.next()) {
+                    transactions.add(transactionFromRow(result));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
+        return transactions;
+    }
+
+    public boolean deleteTransaction(int id) throws DatabaseException {
+        String sql = "DELETE FROM transactions WHERE transaction_id = ?;";
+
+        try (var conn = getConnection(); var stmt = conn.prepareStatement(sql);) {
+            stmt.setInt(1, id);
+            return stmt.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new DatabaseException(e);
+        }
     }
 }

@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.Scanner;
 
 import com.banking.database.DBConnection;
+import com.banking.exception.DatabaseException;
 import com.banking.model.Account;
 import com.banking.model.CurrentAccount;
 import com.banking.model.SavingsAccount;
@@ -25,7 +26,7 @@ public class CreateAccountOperation extends BankOperation {
     }
 
     @Override
-    public void execute(DBConnection conn) {
+    public void execute(DBConnection conn) throws DatabaseException {
         Account newAccount;
         long accountNumber = Math.round(Math.random() * 10000000);
         if (accountType) {

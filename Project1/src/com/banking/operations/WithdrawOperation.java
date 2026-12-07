@@ -3,6 +3,7 @@ package com.banking.operations;
 import java.util.Scanner;
 
 import com.banking.database.DBConnection;
+import com.banking.exception.DatabaseException;
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.model.Account;
 import com.banking.model.TransactionType;
@@ -19,7 +20,7 @@ public class WithdrawOperation extends BankOperationWithAccount {
     }
 
     @Override
-    protected void execute_inner(DBConnection conn, Account account) throws InsufficientBalanceException {
+    protected void execute_inner(DBConnection conn, Account account) throws InsufficientBalanceException, DatabaseException {
         if (withdrawAmount <= 0) {
             System.out.println("Can only withdraw a positive amount.");
             return;
@@ -30,7 +31,7 @@ public class WithdrawOperation extends BankOperationWithAccount {
         }
 
         account.balance -= withdrawAmount;
-
-        addTransaction(conn, withdrawAmount, TransactionType.WITHDRAWL);
+        conn.updateAccount(account);
+        addTransaction(conn, withdrawAmount, TransactionType.WITHDRAWAL);
     }
 }

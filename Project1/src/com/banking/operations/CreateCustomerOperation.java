@@ -3,6 +3,7 @@ package com.banking.operations;
 import java.util.Scanner;
 
 import com.banking.database.DBConnection;
+import com.banking.exception.DatabaseException;
 import com.banking.model.Customer;
 
 public class CreateCustomerOperation extends BankOperation {
@@ -21,7 +22,7 @@ public class CreateCustomerOperation extends BankOperation {
     }
 
     @Override
-    public void execute(DBConnection conn) {
+    public void execute(DBConnection conn) throws DatabaseException {
         Customer newCustomer = new Customer(
                 (int) Math.round(Math.random() * 100000000),
                 name,

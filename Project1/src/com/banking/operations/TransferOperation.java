@@ -6,6 +6,7 @@ import java.util.UUID;
 import java.util.Scanner;
 
 import com.banking.database.DBConnection;
+import com.banking.exception.DatabaseException;
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.InvalidAccountException;
 import com.banking.model.Account;
@@ -33,7 +34,7 @@ public class TransferOperation extends BankOperation {
     }
 
     @Override
-    public void execute(DBConnection conn) throws InvalidAccountException, InsufficientBalanceException {
+    public void execute(DBConnection conn) throws InvalidAccountException, InsufficientBalanceException, DatabaseException {
         Account fromAccount = conn.queryAccount(fromAccountNum);
         if (fromAccount == null) {
             throw new InvalidAccountException("Invalid sender account.");
@@ -54,6 +55,8 @@ public class TransferOperation extends BankOperation {
 
         fromAccount.balance -= amount;
         toAccount.balance += amount;
+        conn.updateAccount(fromAccount);
+        conn.updateAccount(toAccount);
 
         String reference = UUID.randomUUID().toString();
         Timestamp now = Timestamp.from(Instant.now());

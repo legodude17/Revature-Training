@@ -1,5 +1,5 @@
 package com.banking.model;
 
 public enum TransactionType {
-    DEPOSIT, WITHDRAWL, TRANSFER
+    DEPOSIT, WITHDRAWAL, TRANSFER
 }
