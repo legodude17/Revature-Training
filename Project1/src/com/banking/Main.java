@@ -10,10 +10,12 @@ import com.banking.exception.InvalidAccountException;
 import com.banking.exception.InvalidAmountException;
 import com.banking.exception.InvalidCustomerException;
 import com.banking.operations.BankOperation;
+import com.banking.utility.InputUtility;
 
 public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
+        InputUtility input = new InputUtility(scanner);
 
         mainLoop: while (true) {
             System.out.println("====================================");
@@ -75,7 +77,7 @@ public class Main {
                     continue mainLoop;
             }
 
-            operation.getInput(scanner);
+            operation.getInput(input);
 
             try (var conn = new DBConnection();) {
                 try {

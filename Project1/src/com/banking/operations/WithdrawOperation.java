@@ -1,23 +1,20 @@
 package com.banking.operations;
 
-import java.util.Scanner;
-
 import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.InvalidAmountException;
 import com.banking.model.Account;
 import com.banking.model.TransactionType;
+import com.banking.utility.InputUtility;
 
 public class WithdrawOperation extends BankOperationWithAccount {
         private double withdrawAmount;
 
     @Override
-    public void getInput(Scanner sc) {
-        super.getInput(sc);
-        System.out.print("Enter the amount to withdraw: ");
-        withdrawAmount = sc.nextDouble();
-        sc.nextLine();
+    public void getInput(InputUtility input) {
+        super.getInput(input);
+        withdrawAmount = input.nextDouble("Enter the amount to withdraw");
     }
 
     @Override

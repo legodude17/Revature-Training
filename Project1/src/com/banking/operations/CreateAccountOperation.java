@@ -2,27 +2,21 @@ package com.banking.operations;
 
 import java.sql.Date;
 import java.time.LocalDate;
-import java.util.Scanner;
-
 import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
 import com.banking.model.Account;
 import com.banking.model.CurrentAccount;
 import com.banking.model.SavingsAccount;
+import com.banking.utility.InputUtility;
 
 public class CreateAccountOperation extends BankOperation {
     private int customerId;
     private boolean accountType;
 
     @Override
-    public void getInput(Scanner sc) {
-        System.out.print("Customer ID: ");
-        customerId = sc.nextInt();
-        sc.nextLine();
-
-        System.out.print("Current account? (True for current account, false for savings account) ");
-        accountType = sc.nextBoolean();
-        sc.nextLine();
+    public void getInput(InputUtility input) {
+        customerId = input.nextInt("Customer ID");
+        accountType = input.nextBoolean("Current account? (True for current account, false for savings account) ");
     }
 
     @Override

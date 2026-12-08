@@ -1,10 +1,9 @@
 package com.banking.operations;
 
-import java.util.Scanner;
-
 import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
 import com.banking.model.Customer;
+import com.banking.utility.InputUtility;
 
 public class CreateCustomerOperation extends BankOperation {
     private String name;
@@ -12,13 +11,10 @@ public class CreateCustomerOperation extends BankOperation {
     private String phone;
 
     @Override
-    public void getInput(Scanner sc) {
-        System.out.print("Enter the customer name: ");
-        name = sc.nextLine();
-        System.out.print("Enter the customer email: ");
-        email = sc.nextLine();
-        System.out.print("Enter the customer phone: ");
-        phone = sc.nextLine();
+    public void getInput(InputUtility input) {
+        name = input.nextLine("Enter the customer name");
+        email = input.nextLine("Enter the customer email");
+        phone = input.nextLine("Enter the customer phone: ");
     }
 
     @Override

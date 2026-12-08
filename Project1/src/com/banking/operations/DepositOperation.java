@@ -7,16 +7,15 @@ import com.banking.exception.DatabaseException;
 import com.banking.exception.InvalidAmountException;
 import com.banking.model.Account;
 import com.banking.model.TransactionType;
+import com.banking.utility.InputUtility;
 
 public class DepositOperation extends BankOperationWithAccount {
     private double depositAmount;
 
     @Override
-    public void getInput(Scanner sc) {
-        super.getInput(sc);
-        System.out.print("Enter the amount to deposit: ");
-        depositAmount = sc.nextDouble();
-        sc.nextLine();
+    public void getInput(InputUtility input) {
+        super.getInput(input);
+        depositAmount = input.nextDouble("Enter the amount to deposit");
     }
 
     @Override

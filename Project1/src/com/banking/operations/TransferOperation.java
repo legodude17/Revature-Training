@@ -13,6 +13,7 @@ import com.banking.exception.InvalidAmountException;
 import com.banking.model.Account;
 import com.banking.model.Transaction;
 import com.banking.model.TransactionType;
+import com.banking.utility.InputUtility;
 
 public class TransferOperation extends BankOperation {
     private long fromAccountNum;
@@ -20,18 +21,10 @@ public class TransferOperation extends BankOperation {
     private double amount;
 
     @Override
-    public void getInput(Scanner sc) {
-        System.out.print("Enter the sender account number: ");
-        fromAccountNum = sc.nextLong();
-        sc.nextLine();
-
-        System.out.print("Enter the reciever account number: ");
-        toAccountNum = sc.nextLong();
-        sc.nextLine();
-
-        System.out.print("Enter the amount to transfer: ");
-        amount = sc.nextDouble();
-        sc.nextLine();
+    public void getInput(InputUtility input) {
+        fromAccountNum = input.nextLong("Enter the sender account number");
+        toAccountNum = input.nextLong("Enter the reciever account number");
+        amount = input.nextDouble("Enter the amount to transfer");
     }
 
     @Override

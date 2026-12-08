@@ -2,8 +2,6 @@ package com.banking.operations;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.Scanner;
-
 import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
 import com.banking.exception.InsufficientBalanceException;
@@ -12,15 +10,14 @@ import com.banking.exception.InvalidAmountException;
 import com.banking.model.Account;
 import com.banking.model.Transaction;
 import com.banking.model.TransactionType;
+import com.banking.utility.InputUtility;
 
 public abstract class BankOperationWithAccount extends BankOperation {
     protected long accountNumber;
 
     @Override 
-    public void getInput(Scanner sc) {
-        System.out.print("Enter your account number: ");
-        accountNumber = sc.nextLong();
-        sc.nextLine();
+    public void getInput(InputUtility input) {
+        accountNumber = input.nextLong("Enter your account number");
     }
 
     @Override 

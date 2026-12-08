@@ -6,14 +6,13 @@ import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
 import com.banking.exception.InvalidCustomerException;
 import com.banking.model.Customer;
+import com.banking.utility.InputUtility;
 
 public class ViewCustomerDetailsOperation extends BankOperation {
     private int customerId;
     @Override
-    public void getInput(Scanner sc) {
-        System.out.print("Customer ID: ");
-        customerId = sc.nextInt();
-        sc.nextLine();
+    public void getInput(InputUtility input) {
+        customerId = input.nextInt("Customer ID");
     }
 
     @Override
