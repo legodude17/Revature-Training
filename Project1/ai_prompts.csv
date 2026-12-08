@@ -6,3 +6,4 @@ Add constructors to Model classes,"Refactor the code to add constructors (that t
 Fix Account equals and hashCode not considering type of account,"Modify hashCode and equals to include calls to `getType`"
 Create remaining tests (I made the first one),"Using the same structure as testCreateCustomer, create tests for the other operations"
 Find code smells,"List the code smells, ranked by impact. Do not rewrite yet."
+Add logging to DBConnection,"I've added logging to the insertAccount method. Add similar logging to all other CRUD methods in DBConnection."
