@@ -18,6 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Placeholder data layer. Currently backed by in-memory lists; will later be
  * replaced with a real database connection while keeping the same method signatures.
@@ -25,43 +28,54 @@ import java.util.Scanner;
 public class DBConnection implements AutoCloseable {
     private Connection conn;
 
+    private static final Logger logger = LoggerFactory.getLogger(DBConnection.class);
+
     public DBConnection() throws DatabaseException {
         String url, user, pswd;
+        logger.info("Initializing connection");
         try (var in = new FileInputStream("db.cfg"); Scanner sc = new Scanner(in);) {
             url = sc.nextLine();
             user = sc.nextLine();
             pswd = sc.nextLine();
         } catch (IOException e) {
+            logger.error("Failed to read config file", e);
             throw new DatabaseException(e);
         }
         try {
             this.conn = DriverManager.getConnection(url, user, pswd);
             this.conn.setAutoCommit(false);
         } catch (SQLException e) {
+            logger.error("Failed to set up connection", e);
             throw new DatabaseException(e);
         }
     }
 
     public void commit() throws DatabaseException {
+        logger.info("Comitting changes");
         try {
             conn.commit();
         } catch (SQLException e) {
+            logger.error("Failed to commit changes", e);
             throw new DatabaseException(e);
         }
     }
 
     public void rollback() throws DatabaseException {
+        logger.info("Rolling back changes");
         try {
             conn.rollback();
         } catch (SQLException e) {
+            logger.error("Failed to roll back changes", e);
             throw new DatabaseException(e);
         }
     }
 
     public void close() throws DatabaseException { 
+        logger.info("Closing database connection");
         try {
             conn.close();
         } catch (SQLException e) {
+            logger.error("Failed to close database connection", e);
             throw new DatabaseException(e);
         }
     }
@@ -71,16 +85,20 @@ public class DBConnection implements AutoCloseable {
     public void insertAccount(Account account) throws DatabaseException {
         String sql = "INSERT INTO accounts VALUES (?, ?, ?, ?, ?);";
 
+        logger.info("Inserting account");
+
         try (var stmt = conn.prepareStatement(sql);) {
             stmt.setLong(1, account.account_number);
             stmt.setInt(2, account.customer_id);
             stmt.setString(3, account.getType());
             stmt.setDouble(4, account.balance);
             stmt.setDate(5, account.created_date);
+            logger.debug("SQL: {}", stmt);
             if (stmt.executeUpdate() != 1) {
                 throw new DatabaseException("Update did not change 1 row!");
             }
         } catch (SQLException e) {
+            logger.error("Failed to insert account", e);
             throw new DatabaseException(e);
         }
     }
