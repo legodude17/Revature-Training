@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.math.BigDecimal;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
@@ -93,30 +94,30 @@ public class InputUtilityTest {
         assertThrows(NoSuchElementException.class, () -> inputOf("").nextInt("Number"));
     }
 
-    // ---------- nextDouble ----------
+    // ---------- nextBigDecimal ----------
 
     @Test
-    void testNextDouble() {
-        assertEquals(12.5, inputOf("12.5\n").nextDouble("Amount"));
-        assertEquals(3.0, inputOf("3\n").nextDouble("Amount"));
+    void testNextBigDecimal() {
+        assertEquals(0, new BigDecimal("12.5").compareTo(inputOf("12.5\n").nextBigDecimal("Amount")));
+        assertEquals(0, new BigDecimal("3.0").compareTo(inputOf("3\n").nextBigDecimal("Amount")));
     }
 
     @Test
-    void testNextDoubleRetriesAfterInvalidInput() {
-        assertEquals(2.25, inputOf("abc\n2.25\n").nextDouble("Amount"));
+    void testNextBigDecimalRetriesAfterInvalidInput() {
+        assertEquals(0, new BigDecimal("2.25").compareTo(inputOf("abc\n2.25\n").nextBigDecimal("Amount")));
         assertEquals(1, count(printed(), "Invalid input. Please enter a number."));
     }
 
     @Test
-    void testNextDoubleDiscardsRestOfLine() {
+    void testNextBigDecimalDiscardsRestOfLine() {
         InputUtility in = inputOf("1.5 junk\nnext line\n");
-        assertEquals(1.5, in.nextDouble("Amount"));
+        assertEquals(0, new BigDecimal("1.5").compareTo(in.nextBigDecimal("Amount")));
         assertEquals("next line", in.nextLine("Text"));
     }
 
     @Test
-    void testNextDoubleOnExhaustedInput() {
-        assertThrows(NoSuchElementException.class, () -> inputOf("").nextDouble("Amount"));
+    void testNextBigDecimalOnExhaustedInput() {
+        assertThrows(NoSuchElementException.class, () -> inputOf("").nextBigDecimal("Amount"));
     }
 
     // ---------- nextLong ----------

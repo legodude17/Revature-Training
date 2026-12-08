@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.DriverManager;
@@ -42,6 +43,10 @@ public class DBConnectionTest {
     private Connection jdbc;
     private DBConnection db;
 
+    private static BigDecimal bd(String value) {
+        return new BigDecimal(value);
+    }
+
     @BeforeEach
     void setup() throws Exception {
         jdbc = DriverManager.getConnection("jdbc:h2:mem:" + UUID.randomUUID());
@@ -50,9 +55,9 @@ public class DBConnectionTest {
             s.execute("CREATE TABLE customers (customer_id INT PRIMARY KEY, customer_name VARCHAR(100), "
                     + "email VARCHAR(100), phone VARCHAR(30))");
             s.execute("CREATE TABLE accounts (account_number BIGINT PRIMARY KEY, customer_id INT, "
-                    + "account_type VARCHAR(20), balance DOUBLE, created_date DATE)");
+                    + "account_type VARCHAR(20), balance DECIMAL(12, 2), created_date DATE)");
             s.execute("CREATE TABLE transactions (transaction_id INT PRIMARY KEY, account_number BIGINT, "
-                    + "transaction_type VARCHAR(20), amount DOUBLE, transaction_reference VARCHAR(100), "
+                    + "transaction_type VARCHAR(20), amount DECIMAL(12, 2), transaction_reference VARCHAR(100), "
                     + "transaction_date TIMESTAMP)");
         }
         jdbc.commit();
@@ -120,7 +125,7 @@ public class DBConnectionTest {
 
     @Test
     void testInsertAndQueryCurrentAccount() throws Exception {
-        Account a = new CurrentAccount(100, 1, 25.5, DAY);
+        Account a = new CurrentAccount(100, 1, bd("25.50"), DAY);
         db.insertAccount(a);
         Account result = db.queryAccount(100);
         assertTrue(result instanceof CurrentAccount);
@@ -129,7 +134,7 @@ public class DBConnectionTest {
 
     @Test
     void testInsertAndQuerySavingsAccount() throws Exception {
-        Account a = new SavingsAccount(101, 1, 10, DAY);
+        Account a = new SavingsAccount(101, 1, bd("10.00"), DAY);
         db.insertAccount(a);
         Account result = db.queryAccount(101);
         assertTrue(result instanceof SavingsAccount);
@@ -143,35 +148,35 @@ public class DBConnectionTest {
 
     @Test
     void testInsertDuplicateAccount() throws Exception {
-        db.insertAccount(new CurrentAccount(100, 1, 0, DAY));
-        assertThrows(DatabaseException.class, () -> db.insertAccount(new CurrentAccount(100, 1, 0, DAY)));
+        db.insertAccount(new CurrentAccount(100, 1, bd("0.00"), DAY));
+        assertThrows(DatabaseException.class, () -> db.insertAccount(new CurrentAccount(100, 1, bd("0.00"), DAY)));
     }
 
     @Test
     void testInsertAccountChangingNoRows() throws Exception {
         DBConnection d = dbUpdatingNoRows();
-        assertThrows(DatabaseException.class, () -> d.insertAccount(new CurrentAccount(1, 1, 0, DAY)));
+        assertThrows(DatabaseException.class, () -> d.insertAccount(new CurrentAccount(1, 1, bd("0.00"), DAY)));
     }
 
     @Test
     void testUpdateAccount() throws Exception {
-        Account a = new CurrentAccount(100, 1, 25, DAY);
+        Account a = new CurrentAccount(100, 1, bd("25.00"), DAY);
         db.insertAccount(a);
-        a.balance = 80;
+        a.balance = bd("80.00");
         db.updateAccount(a);
-        assertEquals(80, db.queryAccount(100).balance);
+        assertEquals(bd("80.00"), db.queryAccount(100).balance);
     }
 
     @Test
     void testUpdateMissingAccount() throws Exception {
-        assertThrows(DatabaseException.class, () -> db.updateAccount(new CurrentAccount(999, 1, 5, DAY)));
+        assertThrows(DatabaseException.class, () -> db.updateAccount(new CurrentAccount(999, 1, bd("5.00"), DAY)));
     }
 
     @Test
     void testQueryAccountsByCustomer() throws Exception {
-        db.insertAccount(new CurrentAccount(100, 1, 0, DAY));
-        db.insertAccount(new SavingsAccount(101, 1, 0, DAY));
-        db.insertAccount(new CurrentAccount(102, 2, 0, DAY));
+        db.insertAccount(new CurrentAccount(100, 1, bd("0.00"), DAY));
+        db.insertAccount(new SavingsAccount(101, 1, bd("0.00"), DAY));
+        db.insertAccount(new CurrentAccount(102, 2, bd("0.00"), DAY));
 
         assertEquals(2, db.queryAccountsByCustomer(1).size());
         assertEquals(1, db.queryAccountsByCustomer(2).size());
@@ -181,14 +186,14 @@ public class DBConnectionTest {
     @Test
     void testQueryAllAccounts() throws Exception {
         assertTrue(db.queryAllAccounts().isEmpty());
-        db.insertAccount(new CurrentAccount(100, 1, 0, DAY));
-        db.insertAccount(new SavingsAccount(101, 2, 0, DAY));
+        db.insertAccount(new CurrentAccount(100, 1, bd("0.00"), DAY));
+        db.insertAccount(new SavingsAccount(101, 2, bd("0.00"), DAY));
         assertEquals(2, db.queryAllAccounts().size());
     }
 
     @Test
     void testDeleteAccount() throws Exception {
-        db.insertAccount(new CurrentAccount(100, 1, 0, DAY));
+        db.insertAccount(new CurrentAccount(100, 1, bd("0.00"), DAY));
         assertTrue(db.deleteAccount(100));
         assertNull(db.queryAccount(100));
         assertFalse(db.deleteAccount(100));
@@ -205,7 +210,7 @@ public class DBConnectionTest {
     @Test
     void testAccountMethodsWrapSqlFailures() throws Exception {
         jdbc.close();
-        Account a = new CurrentAccount(100, 1, 0, DAY);
+        Account a = new CurrentAccount(100, 1, bd("0.00"), DAY);
         assertThrows(DatabaseException.class, () -> db.insertAccount(a));
         assertThrows(DatabaseException.class, () -> db.queryAccount(100));
         assertThrows(DatabaseException.class, () -> db.updateAccount(a));
@@ -269,9 +274,9 @@ public class DBConnectionTest {
 
     @Test
     void testInsertAndQueryEveryTransactionType() throws Exception {
-        Transaction deposit = new Transaction(1, 100, TransactionType.DEPOSIT, 50, null, TS);
-        Transaction withdrawal = new Transaction(2, 100, TransactionType.WITHDRAWAL, 20, null, TS);
-        Transaction transfer = new Transaction(3, 100, TransactionType.TRANSFER, -10, "ref-1", TS);
+        Transaction deposit = new Transaction(1, 100, TransactionType.DEPOSIT, bd("50.00"), null, TS);
+        Transaction withdrawal = new Transaction(2, 100, TransactionType.WITHDRAWAL, bd("20.00"), null, TS);
+        Transaction transfer = new Transaction(3, 100, TransactionType.TRANSFER, bd("-10.00"), "ref-1", TS);
         db.insertTransaction(deposit);
         db.insertTransaction(withdrawal);
         db.insertTransaction(transfer);
@@ -288,23 +293,23 @@ public class DBConnectionTest {
 
     @Test
     void testInsertDuplicateTransaction() throws Exception {
-        db.insertTransaction(new Transaction(1, 100, TransactionType.DEPOSIT, 50, null, TS));
+        db.insertTransaction(new Transaction(1, 100, TransactionType.DEPOSIT, bd("50.00"), null, TS));
         assertThrows(DatabaseException.class,
-                () -> db.insertTransaction(new Transaction(1, 100, TransactionType.DEPOSIT, 5, null, TS)));
+                () -> db.insertTransaction(new Transaction(1, 100, TransactionType.DEPOSIT, bd("5.00"), null, TS)));
     }
 
     @Test
     void testInsertTransactionChangingNoRows() throws Exception {
         DBConnection d = dbUpdatingNoRows();
         assertThrows(DatabaseException.class,
-                () -> d.insertTransaction(new Transaction(1, 100, TransactionType.DEPOSIT, 50, null, TS)));
+                () -> d.insertTransaction(new Transaction(1, 100, TransactionType.DEPOSIT, bd("50.00"), null, TS)));
     }
 
     @Test
     void testQueryTransactionsByAccount() throws Exception {
-        db.insertTransaction(new Transaction(1, 100, TransactionType.DEPOSIT, 50, null, TS));
-        db.insertTransaction(new Transaction(2, 100, TransactionType.WITHDRAWAL, 20, null, TS));
-        db.insertTransaction(new Transaction(3, 200, TransactionType.DEPOSIT, 5, null, TS));
+        db.insertTransaction(new Transaction(1, 100, TransactionType.DEPOSIT, bd("50.00"), null, TS));
+        db.insertTransaction(new Transaction(2, 100, TransactionType.WITHDRAWAL, bd("20.00"), null, TS));
+        db.insertTransaction(new Transaction(3, 200, TransactionType.DEPOSIT, bd("5.00"), null, TS));
 
         List<Transaction> result = db.queryTransactionsByAccount(100);
         assertEquals(2, result.size());
@@ -314,14 +319,14 @@ public class DBConnectionTest {
     @Test
     void testQueryAllTransactions() throws Exception {
         assertTrue(db.queryAllTransactions().isEmpty());
-        db.insertTransaction(new Transaction(1, 100, TransactionType.DEPOSIT, 50, null, TS));
-        db.insertTransaction(new Transaction(2, 200, TransactionType.DEPOSIT, 5, null, TS));
+        db.insertTransaction(new Transaction(1, 100, TransactionType.DEPOSIT, bd("50.00"), null, TS));
+        db.insertTransaction(new Transaction(2, 200, TransactionType.DEPOSIT, bd("5.00"), null, TS));
         assertEquals(2, db.queryAllTransactions().size());
     }
 
     @Test
     void testDeleteTransaction() throws Exception {
-        db.insertTransaction(new Transaction(1, 100, TransactionType.DEPOSIT, 50, null, TS));
+        db.insertTransaction(new Transaction(1, 100, TransactionType.DEPOSIT, bd("50.00"), null, TS));
         assertTrue(db.deleteTransaction(1));
         assertNull(db.queryTransaction(1));
         assertFalse(db.deleteTransaction(1));
@@ -338,7 +343,7 @@ public class DBConnectionTest {
     @Test
     void testTransactionMethodsWrapSqlFailures() throws Exception {
         jdbc.close();
-        Transaction t = new Transaction(1, 100, TransactionType.DEPOSIT, 50, null, TS);
+        Transaction t = new Transaction(1, 100, TransactionType.DEPOSIT, bd("50.00"), null, TS);
         assertThrows(DatabaseException.class, () -> db.insertTransaction(t));
         assertThrows(DatabaseException.class, () -> db.queryTransaction(1));
         assertThrows(DatabaseException.class, () -> db.queryTransactionsByAccount(100));
