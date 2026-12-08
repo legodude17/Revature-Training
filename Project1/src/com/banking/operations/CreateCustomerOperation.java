@@ -2,6 +2,7 @@ package com.banking.operations;
 
 import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
+import com.banking.exception.InvalidCustomerException;
 import com.banking.model.Customer;
 import com.banking.utility.AccountNumberGenerator;
 import com.banking.utility.InputUtility;
@@ -19,7 +20,11 @@ public class CreateCustomerOperation extends BankOperation {
     }
 
     @Override
-    public void execute(DBConnection conn) throws DatabaseException {
+    public void execute(DBConnection conn) throws DatabaseException, InvalidCustomerException {
+        if (conn.queryCustomerByEmail(email) != null) {
+            throw new InvalidCustomerException("Email already in use.");
+        }
+
         Customer newCustomer = new Customer(
                 (int) AccountNumberGenerator.generateAccountNumber(),
                 name,

@@ -5,6 +5,7 @@ import java.sql.Date;
 import java.time.LocalDate;
 import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
+import com.banking.exception.InvalidCustomerException;
 import com.banking.model.Account;
 import com.banking.model.CurrentAccount;
 import com.banking.model.SavingsAccount;
@@ -22,7 +23,10 @@ public class CreateAccountOperation extends BankOperation {
     }
 
     @Override
-    public void execute(DBConnection conn) throws DatabaseException {
+    public void execute(DBConnection conn) throws DatabaseException, InvalidCustomerException {
+        if (conn.queryCustomer(customerId) == null) {
+            throw new InvalidCustomerException("Customer does not exist.");
+        }
         Account newAccount;
         long accountNumber = AccountNumberGenerator.generateAccountNumber();
         if (accountType) {

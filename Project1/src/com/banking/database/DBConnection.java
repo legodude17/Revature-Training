@@ -286,6 +286,27 @@ public class DBConnection implements AutoCloseable {
         }
     }
 
+    public Customer queryCustomerByEmail(String email) throws DatabaseException {
+        String sql = "SELECT * FROM customers WHERE email = ?;";
+
+        logger.info("Querying customer with email {}", email);
+
+        try (var stmt = conn.prepareStatement(sql);) {
+            stmt.setString(1, email);
+            logger.debug("SQL: {}", stmt);
+            try (ResultSet result = stmt.executeQuery();) {
+                if (result.next()) {
+                    return customerFromRow(result);
+                } else {
+                    return null;
+                }
+            }
+        } catch (SQLException e) {
+            logger.error("Failed to query customer", e);
+            throw new DatabaseException(e);
+        }
+    }
+
     public List<Customer> queryAllCustomers() throws DatabaseException {
         String sql = "SELECT * FROM customers";
 
