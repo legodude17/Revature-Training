@@ -16,8 +16,15 @@ public class InputUtility {
     }
 
     public String nextLine(String prompt) {
-        System.out.print(prompt + ": ");
-        return sc.nextLine();
+        while (true) {
+            System.out.print(prompt + ": ");
+            String result = sc.nextLine();
+            if (result.length() == 0) {
+                System.out.println("Invalid input. This field is required and cannot be empty.");
+                continue;
+            }
+            return result;
+        }
     }
 
     public int nextInt(String prompt) {

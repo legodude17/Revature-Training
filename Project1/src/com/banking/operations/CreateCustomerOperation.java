@@ -24,6 +24,12 @@ public class CreateCustomerOperation extends BankOperation {
         if (conn.queryCustomerByEmail(email) != null) {
             throw new InvalidCustomerException("Email already in use.");
         }
+        if (email.contains(" ")) {
+            throw new InvalidCustomerException("Email cannot contain spaces");
+        }
+        if (phone.length() > 15) {
+            throw new InvalidCustomerException("Phone number must not be longer than 15 characters");
+        }
 
         Customer newCustomer = new Customer(
                 (int) AccountNumberGenerator.generateAccountNumber(),
