@@ -235,7 +235,7 @@ public class DBConnection implements AutoCloseable {
     }
 
     public boolean deleteCustomer(int id) throws DatabaseException {
-        String sql = "DELETE FROM accounts WHERE account_number = ?;";
+        String sql = "DELETE FROM customers WHERE customer_id = ?;";
 
         try (var stmt = conn.prepareStatement(sql);) {
             stmt.setInt(1, id);
