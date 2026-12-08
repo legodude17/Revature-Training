@@ -95,6 +95,7 @@ public class DBConnection implements AutoCloseable {
             stmt.setDate(5, account.created_date);
             logger.debug("SQL: {}", stmt);
             if (stmt.executeUpdate() != 1) {
+                logger.error("Update did not change 1 row!");
                 throw new DatabaseException("Update did not change 1 row!");
             }
         } catch (SQLException e) {
@@ -106,8 +107,11 @@ public class DBConnection implements AutoCloseable {
     public Account queryAccount(long accountNumber) throws DatabaseException {
         String sql = "SELECT * FROM accounts WHERE account_number = ?";
 
+        logger.info("Querying account {}", accountNumber);
+
         try (var stmt = conn.prepareStatement(sql);) {
             stmt.setLong(1, accountNumber);
+            logger.debug("SQL: {}", stmt);
             try (ResultSet result = stmt.executeQuery();) {
                 if (result.next()) {
                     return accountFromRow(result);
@@ -116,6 +120,7 @@ public class DBConnection implements AutoCloseable {
                 }
             }
         } catch (SQLException e) {
+            logger.error("Failed to query account", e);
             throw new DatabaseException(e);
         }
     }
@@ -123,13 +128,18 @@ public class DBConnection implements AutoCloseable {
     public void updateAccount(Account account) throws DatabaseException {
         String sql = "UPDATE accounts SET balance = ? WHERE account_number = ?";
 
+        logger.info("Updating account");
+
         try (var stmt = conn.prepareStatement(sql);) {
             stmt.setDouble(1, account.balance);
             stmt.setLong(2, account.account_number);
+            logger.debug("SQL: {}", stmt);
             if (stmt.executeUpdate() != 1) {
+                logger.error("Update did not effect 1 row.");
                 throw new DatabaseException("Update did not effect 1 row.");
             }
         } catch (SQLException e) {
+            logger.error("Failed to update account", e);
             throw new DatabaseException(e);
         }
     }
@@ -152,15 +162,19 @@ public class DBConnection implements AutoCloseable {
     public List<Account> queryAccountsByCustomer(int customerId) throws DatabaseException {
         String sql = "SELECT * FROM accounts WHERE customer_id = ?";
 
+        logger.info("Querying accounts for customer {}", customerId);
+
         List<Account> accounts = new ArrayList<>();
         try (var stmt = conn.prepareStatement(sql);) {
             stmt.setLong(1, customerId);
+            logger.debug("SQL: {}", stmt);
             try (ResultSet result = stmt.executeQuery();) {
                 while (result.next()) {
                     accounts.add(accountFromRow(result));
                 }
             }
         } catch (SQLException e) {
+            logger.error("Failed to query accounts by customer", e);
             throw new DatabaseException(e);
         }
         return accounts;
@@ -169,14 +183,18 @@ public class DBConnection implements AutoCloseable {
     public List<Account> queryAllAccounts() throws DatabaseException {
         String sql = "SELECT * FROM accounts";
 
+        logger.info("Querying all accounts");
+
         List<Account> accounts = new ArrayList<>();
         try (var stmt = conn.createStatement();) {
+            logger.debug("SQL: {}", sql);
             try (ResultSet result = stmt.executeQuery(sql);) {
                 while (result.next()) {
                     accounts.add(accountFromRow(result));
                 }
             }
         } catch (SQLException e) {
+            logger.error("Failed to query all accounts", e);
             throw new DatabaseException(e);
         }
         return accounts;
@@ -185,10 +203,14 @@ public class DBConnection implements AutoCloseable {
     public boolean deleteAccount(long accountNumber) throws DatabaseException {
         String sql = "DELETE FROM accounts WHERE account_number = ?;";
 
+        logger.info("Deleting account {}", accountNumber);
+
         try (var stmt = conn.prepareStatement(sql);) {
             stmt.setLong(1, accountNumber);
+            logger.debug("SQL: {}", stmt);
             return stmt.executeUpdate() == 1;
         } catch (SQLException e) {
+            logger.error("Failed to delete account", e);
             throw new DatabaseException(e);
         }
     }
@@ -198,15 +220,20 @@ public class DBConnection implements AutoCloseable {
     public void insertCustomer(Customer customer) throws DatabaseException {
         String sql = "INSERT INTO customers VALUES (?, ?, ?, ?);";
 
+        logger.info("Inserting customer");
+
         try (var stmt = conn.prepareStatement(sql);) {
             stmt.setInt(1, customer.id);
             stmt.setString(2, customer.name);
             stmt.setString(3, customer.email);
             stmt.setString(4, customer.phone);
+            logger.debug("SQL: {}", stmt);
             if (stmt.executeUpdate() != 1) {
+                logger.error("Update did not change 1 row!");
                 throw new DatabaseException("Update did not change 1 row!");
             }
         } catch (SQLException e) {
+            logger.error("Failed to insert customer", e);
             throw new DatabaseException(e);
         }
     }
@@ -214,8 +241,11 @@ public class DBConnection implements AutoCloseable {
     public Customer queryCustomer(int id) throws DatabaseException {
         String sql = "SELECT * FROM customers WHERE customer_id = ?";
 
+        logger.info("Querying customer {}", id);
+
         try (var stmt = conn.prepareStatement(sql);) {
             stmt.setInt(1, id);
+            logger.debug("SQL: {}", stmt);
             try (ResultSet result = stmt.executeQuery();) {
                 if (result.next()) {
                     return customerFromRow(result);
@@ -224,6 +254,7 @@ public class DBConnection implements AutoCloseable {
                 }
             }
         } catch (SQLException e) {
+            logger.error("Failed to query customer", e);
             throw new DatabaseException(e);
         }
     }
@@ -239,14 +270,18 @@ public class DBConnection implements AutoCloseable {
     public List<Customer> queryAllCustomers() throws DatabaseException {
         String sql = "SELECT * FROM customers";
 
+        logger.info("Querying all customers");
+
         List<Customer> customers = new ArrayList<>();
         try (var stmt = conn.createStatement();) {
+            logger.debug("SQL: {}", sql);
             try (ResultSet result = stmt.executeQuery(sql);) {
                 while (result.next()) {
                     customers.add(customerFromRow(result));
                 }
             }
         } catch (SQLException e) {
+            logger.error("Failed to query all customers", e);
             throw new DatabaseException(e);
         }
         return customers;
@@ -255,10 +290,14 @@ public class DBConnection implements AutoCloseable {
     public boolean deleteCustomer(int id) throws DatabaseException {
         String sql = "DELETE FROM customers WHERE customer_id = ?;";
 
+        logger.info("Deleting customer {}", id);
+
         try (var stmt = conn.prepareStatement(sql);) {
             stmt.setInt(1, id);
+            logger.debug("SQL: {}", stmt);
             return stmt.executeUpdate() == 1;
         } catch (SQLException e) {
+            logger.error("Failed to delete customer", e);
             throw new DatabaseException(e);
         }
     }
@@ -268,6 +307,8 @@ public class DBConnection implements AutoCloseable {
     public void insertTransaction(Transaction transaction) throws DatabaseException {
         String sql = "INSERT INTO transactions VALUES (?, ?, ?, ?, ?, ?);";
 
+        logger.info("Inserting transaction");
+
         try (var stmt = conn.prepareStatement(sql);) {
             stmt.setInt(1, transaction.id);
             stmt.setLong(2, transaction.account_number);
@@ -275,10 +316,13 @@ public class DBConnection implements AutoCloseable {
             stmt.setDouble(4, transaction.amount);
             stmt.setString(5, transaction.reference);
             stmt.setTimestamp(6, transaction.date);
+            logger.debug("SQL: {}", stmt);
             if (stmt.executeUpdate() != 1) {
+                logger.error("Update did not change 1 row!");
                 throw new DatabaseException("Update did not change 1 row!");
             }
         } catch (SQLException e) {
+            logger.error("Failed to insert transaction", e);
             throw new DatabaseException(e);
         }
     }
@@ -286,8 +330,11 @@ public class DBConnection implements AutoCloseable {
     public Transaction queryTransaction(int id) throws DatabaseException {
         String sql = "SELECT * FROM transactions WHERE transaction_id = ?";
 
+        logger.info("Querying transaction {}", id);
+
         try (var stmt = conn.prepareStatement(sql);) {
             stmt.setInt(1, id);
+            logger.debug("SQL: {}", stmt);
             try (ResultSet result = stmt.executeQuery();) {
                 if (result.next()) {
                     return transactionFromRow(result);
@@ -296,6 +343,7 @@ public class DBConnection implements AutoCloseable {
                 }
             }
         } catch (SQLException e) {
+            logger.error("Failed to query transaction", e);
             throw new DatabaseException(e);
         }
     }
@@ -325,15 +373,19 @@ public class DBConnection implements AutoCloseable {
     public List<Transaction> queryTransactionsByAccount(long accountNumber) throws DatabaseException {
         String sql = "SELECT * FROM transactions WHERE account_number = ?";
 
+        logger.info("Querying transactions for account {}", accountNumber);
+
         List<Transaction> transactions = new ArrayList<>();
         try (var stmt = conn.prepareStatement(sql);) {
             stmt.setLong(1, accountNumber);
+            logger.debug("SQL: {}", stmt);
             try (ResultSet result = stmt.executeQuery();) {
                 while (result.next()) {
                     transactions.add(transactionFromRow(result));
                 }
             }
         } catch (SQLException e) {
+            logger.error("Failed to query transactions by account", e);
             throw new DatabaseException(e);
         }
         return transactions;
@@ -342,14 +394,18 @@ public class DBConnection implements AutoCloseable {
     public List<Transaction> queryAllTransactions() throws DatabaseException {
         String sql = "SELECT * FROM transactions";
 
+        logger.info("Querying all transactions");
+
         List<Transaction> transactions = new ArrayList<>();
         try (var stmt = conn.createStatement();) {
+            logger.debug("SQL: {}", sql);
             try (ResultSet result = stmt.executeQuery(sql);) {
                 while (result.next()) {
                     transactions.add(transactionFromRow(result));
                 }
             }
         } catch (SQLException e) {
+            logger.error("Failed to query all transactions", e);
             throw new DatabaseException(e);
         }
         return transactions;
@@ -358,10 +414,14 @@ public class DBConnection implements AutoCloseable {
     public boolean deleteTransaction(int id) throws DatabaseException {
         String sql = "DELETE FROM transactions WHERE transaction_id = ?;";
 
+        logger.info("Deleting transaction {}", id);
+
         try (var stmt = conn.prepareStatement(sql);) {
             stmt.setInt(1, id);
+            logger.debug("SQL: {}", stmt);
             return stmt.executeUpdate() == 1;
         } catch (SQLException e) {
+            logger.error("Failed to delete transaction", e);
             throw new DatabaseException(e);
         }
     }
