@@ -1,6 +1,6 @@
 package com.banking.exception;
 
-public class InvalidAccountException extends Exception {
+public class InvalidAccountException extends BankingException {
     
     public InvalidAccountException() {
         super("Invalid account.");
