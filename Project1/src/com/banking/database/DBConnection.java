@@ -30,6 +30,10 @@ public class DBConnection implements AutoCloseable {
 
     private static final Logger logger = LoggerFactory.getLogger(DBConnection.class);
 
+    /**
+     * Creates a connection to the main database by reading from db.cfg
+     * @throws DatabaseException Could contain FileNotFoundException if the db.cfg file isn't found, IOException is reading db.cfg fails, or SQLException is creating the connection or setting autocommit to false fails
+     */
     public DBConnection() throws DatabaseException {
         String url, user, pswd;
         logger.info("Initializing connection");
@@ -46,6 +50,21 @@ public class DBConnection implements AutoCloseable {
             this.conn.setAutoCommit(false);
         } catch (SQLException e) {
             logger.error("Failed to set up connection", e);
+            throw new DatabaseException(e);
+        }
+    }
+
+    /**
+     * Creates a DBConnection from an existing JDBC Connection
+     * @param conn An existing connection
+     * @throws DatabaseException If setting autocommit to false fails
+     */
+    public DBConnection(Connection conn) throws DatabaseException {
+        this.conn = conn;
+        try {
+            this.conn.setAutoCommit(false);
+        } catch (SQLException e) {
+            logger.error("Failed to set up existing connection", e);
             throw new DatabaseException(e);
         }
     }
