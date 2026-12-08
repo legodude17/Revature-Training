@@ -12,6 +12,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -217,6 +219,24 @@ public class TestOperations {
         assertThrows(InvalidAccountException.class, () -> BankOperations.WITHDRAW.execute(conn));
     }
 
+    @Test
+    void testWithdrawNonPositiveAmount() throws DatabaseException {
+        Account account = new CurrentAccount(123, 1, 100, Date.valueOf(LocalDate.now()));
+        when(input.nextLong(anyString())).thenReturn(123L);
+        when(conn.queryAccount(123)).thenReturn(account);
+
+        // Zero and negative amounts must both be rejected
+        for (double amount : new double[] { 0.0, -5.0 }) {
+            when(input.nextDouble(anyString())).thenReturn(amount);
+            BankOperations.WITHDRAW.getInput(input);
+            assertThrows(InvalidAmountException.class, () -> BankOperations.WITHDRAW.execute(conn));
+        }
+
+        assertEquals(100, account.balance);
+        verify(conn, never()).updateAccount(any());
+        verify(conn, never()).insertTransaction(any());
+    }
+
     // ---------- CHECK_BALANCE ----------
 
     @Test
@@ -331,6 +351,27 @@ public class TestOperations {
         verify(conn, never()).insertTransaction(any());
     }
 
+    @Test
+    void testTransferNonPositiveAmount() throws DatabaseException {
+        Account from = new CurrentAccount(1, 1, 100, Date.valueOf(LocalDate.now()));
+        Account to = new SavingsAccount(2, 2, 20, Date.valueOf(LocalDate.now()));
+        when(input.nextLong(anyString())).thenReturn(1L, 2L, 1L, 2L);
+        when(input.nextDouble(anyString())).thenReturn(0.0, -30.0);
+        when(conn.queryAccount(1)).thenReturn(from);
+        when(conn.queryAccount(2)).thenReturn(to);
+
+        // Zero and negative amounts must both be rejected
+        for (int i = 0; i < 2; i++) {
+            BankOperations.TRANSFER.getInput(input);
+            assertThrows(InvalidAmountException.class, () -> BankOperations.TRANSFER.execute(conn));
+        }
+
+        assertEquals(100, from.balance);
+        assertEquals(20, to.balance);
+        verify(conn, never()).updateAccount(any());
+        verify(conn, never()).insertTransaction(any());
+    }
+
     // ---------- VIEW_TRANSACTION_HISTORY ----------
 
     @Test
@@ -358,5 +399,33 @@ public class TestOperations {
 
         assertThrows(InvalidAccountException.class, () -> BankOperations.VIEW_TRANSACTION_HISTORY.execute(conn));
         verify(conn, never()).queryTransactionsByAccount(999);
+    }
+
+    @Test
+    void testViewTransactionHistoryWithWithdrawal() throws InvalidAccountException, InsufficientBalanceException, InvalidCustomerException, DatabaseException, InvalidAmountException {
+        Account account = new CurrentAccount(123, 1, 100, Date.valueOf(LocalDate.now()));
+        Timestamp now = Timestamp.from(Instant.now());
+        List<Transaction> history = List.of(
+                new Transaction(1, 123, TransactionType.DEPOSIT, 50, null, now),
+                new Transaction(2, 123, TransactionType.WITHDRAWAL, 20, null, now),
+                new Transaction(3, 123, TransactionType.TRANSFER, 10, "ref-1", now),
+                new Transaction(4, 123, TransactionType.TRANSFER, -5, "ref-2", now));
+        when(input.nextLong(anyString())).thenReturn(123L);
+        when(conn.queryAccount(123)).thenReturn(account);
+        when(conn.queryTransactionsByAccount(123)).thenReturn(history);
+        BankOperations.VIEW_TRANSACTION_HISTORY.getInput(input);
+
+        PrintStream originalOut = System.out;
+        ByteArrayOutputStream captured = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(captured));
+        try {
+            BankOperations.VIEW_TRANSACTION_HISTORY.execute(conn);
+        } finally {
+            System.setOut(originalOut);
+        }
+
+        // In = 50 deposit + 10 incoming transfer; Out = 20 withdrawal + 5 outgoing transfer
+        assertTrue(captured.toString().contains("Total In: 60.0 | Total Out: 25.0 | Net Change: 35.0"),
+                captured.toString());
     }
 }
