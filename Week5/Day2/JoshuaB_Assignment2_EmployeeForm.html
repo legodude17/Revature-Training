@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <link rel="stylesheet" href="JoshuaB_Assignment2_EmployeeForm.css">
+    </head>
+    <body>
+        <h1>Employee Registration</h1>
+        <p>Please complete the form to register a new employee.</p>
+        <form id="form">
+            <fieldset>
+                <legend>Personal Information</legend>
+
+                <label for="firstname">First Name *</label>
+                <input id="firstname" type="text" required>
+
+                <label for="lastname">Last Name *</label>
+                <input id="lastname" type="text" required>
+
+                <label for="dob">Date of Birth *</label>
+                <input id="dob" required type="date">
+
+                <label>Gender *</label>
+                <input type="radio" id="male" name="male" value="male">
+                <label for="male">Male</label>
+                <input type="radio" id="female" name="female" value="female">
+                <label for="female">Female</label>
+                <input type="radio" id="other" name="other" value="other">
+                <label for="other">Other</label>
+            </fieldset>
+
+            <fieldset>
+                <legend>Contact Information</legend>
+
+                <label for="email">Email Address *</label>
+                <input id="email" required type="email">
+
+                <label for="phone">Mobile Number *</label>
+                <input id="phone" type="text" required pattern="[0-9]{10}" placeholder="10-digit number">
+
+                <label for="address">Address</label>
+                <textarea id="address"></textarea>
+
+                <label for="city">City</label>
+                <input id="city" type="text">
+
+                <label for="zip">Postal Code</label>
+                <input id="zip" type="text" pattern="[0-9]{6}" placeholder="6-digit PIN">
+            </fieldset>
+
+            <fieldset>
+                <legend>Employment Information</legend>
+
+                <label for="id">Employee ID *</label>
+                <input id="id" type="text" required>
+
+                <label for="dept">Department *</label>
+                <select id="dept" required>
+                    <option value="it">IT</option>
+                    <option value="hr">HR</option>
+                    <option value="marketing">Marketing</option>
+                </select>
+
+                <label for="designation">Designation *</label>
+                <input id="designation" type="text" required>
+
+                <label for="join">Date of Joining *</label>
+                <input id="join" type="date" required>
+
+                <label for="salary">Annual Salary</label>
+                <input id="salary" type="number" min="0">
+
+                <label for="type">Employment Type *</label>
+                <select id="type" required>
+                    <option value="fulltime">Full-Time</option>
+                    <option value="parttime">Part-Time</option>
+                    <option value="contract">Contractor</option>
+                </select>
+            </fieldset>
+
+            <fieldset>
+                <legend>Additional Details</legend>
+
+                <label for="photo">Upload Employee Photo</label>
+                <input id="photo" type="file" accept="image/*">
+                <small>Choose an image file.</small>
+
+                <label for="color">Preferred ID Card Color</label>
+                <input id="color" type="color">
+
+                <label for="exp">Years of Experience: 2</label>
+                <input id="exp" type="range" min="0" max="50" value="2">
+
+                <label>Skills</label>
+                <input type="checkbox" id="java" name="java" value="java">
+                <label for="java">Java</label>
+                <input type="checkbox" id="python" name="python" value="python">
+                <label for="python">Python</label>
+                <input type="checkbox" id="react" name="react" value="react">
+                <label for="react">React</label>
+                <input type="checkbox" id="sql" name="sql" value="sql">
+                <label for="sql">SQL</label>
+                <input type="checkbox" id="cloud" name="cloud" value="cloud">
+                <label for="cloud">Cloud</label>
+            </fieldset>
+
+            <input id="confirm" type="checkbox" required>
+            <label for="confirm">I confirm that the information provided is correct. *</label>
+
+            <button type="reset">Clear Form</button>
+            <button type="submit">Register Employee</button>
+        </form>
+    </body>
+</html>
