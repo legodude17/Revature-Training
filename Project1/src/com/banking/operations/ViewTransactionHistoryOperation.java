@@ -1,5 +1,7 @@
 package com.banking.operations;
 
+import java.math.BigDecimal;
+
 import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
 import com.banking.model.Account;
@@ -20,25 +22,25 @@ public class ViewTransactionHistoryOperation extends BankOperationWithAccount {
             System.out.println();
         }
 
-        double totalIn = transactions.stream()
+        BigDecimal totalIn = transactions.stream()
             .filter(t -> t.type == TransactionType.DEPOSIT)
-            .mapToDouble(t -> t.amount)
-            .sum();
+            .map(t -> t.amount)
+            .reduce(BigDecimal.ZERO, BigDecimal::add, BigDecimal::add);
 
-        double totalOut = transactions.stream()
+        BigDecimal totalOut = transactions.stream()
             .filter(t -> t.type == TransactionType.WITHDRAWAL)
-            .mapToDouble(t -> t.amount)
-            .sum();
+            .map(t -> t.amount)
+            .reduce(BigDecimal.ZERO, BigDecimal::add, BigDecimal::add);
 
         for (Transaction t : transactions) {
             if (t.type != TransactionType.TRANSFER) continue;
-            if (t.amount > 0) {
-                totalIn += t.amount;
+            if (t.amount.compareTo(BigDecimal.ZERO) > 0) {
+                totalIn = totalIn.add(t.amount);
             } else {
-                totalOut -= t.amount;
+                totalOut = totalOut.add(t.amount.negate());
             }
         }
 
-        System.out.println("Total In: " + totalIn + " | Total Out: " + totalOut + " | Net Change: " + (totalIn - totalOut));
+        System.out.println("Total In: " + totalIn + " | Total Out: " + totalOut + " | Net Change: " + totalIn.subtract(totalOut));
     }
 }

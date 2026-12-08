@@ -1,5 +1,7 @@
 package com.banking.operations;
 
+import java.math.BigDecimal;
+
 import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
 import com.banking.exception.InsufficientBalanceException;
@@ -9,25 +11,25 @@ import com.banking.model.TransactionType;
 import com.banking.utility.InputUtility;
 
 public class WithdrawOperation extends BankOperationWithAccount {
-        private double withdrawAmount;
+        private BigDecimal withdrawAmount;
 
     @Override
     public void getInput(InputUtility input) {
         super.getInput(input);
-        withdrawAmount = input.nextDouble("Enter the amount to withdraw");
+        withdrawAmount = input.nextBigDecimal("Enter the amount to withdraw");
     }
 
     @Override
     protected void execute_inner(DBConnection conn, Account account) throws InsufficientBalanceException, DatabaseException, InvalidAmountException {
-        if (withdrawAmount <= 0) {
+        if (withdrawAmount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidAmountException("Can only withdraw a positive amount.");
         }
 
-        if (account.balance < withdrawAmount) {
+        if (account.balance.compareTo(withdrawAmount) < 0) {
             throw new InsufficientBalanceException("Insufficient funds.");
         }
 
-        account.balance -= withdrawAmount;
+        account.balance = account.balance.subtract(withdrawAmount);
         conn.updateAccount(account);
         addTransaction(conn, withdrawAmount, TransactionType.WITHDRAWAL);
     }

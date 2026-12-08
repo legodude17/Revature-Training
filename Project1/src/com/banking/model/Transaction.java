@@ -1,16 +1,17 @@
 package com.banking.model;
 
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 
 public class Transaction {
     public int id;
     public long account_number;
     public TransactionType type;
-    public double amount;
+    public BigDecimal amount;
     public String reference;
     public Timestamp date;
 
-    public Transaction(int id, long account_number, TransactionType type, double amount, String reference, Timestamp date) {
+    public Transaction(int id, long account_number, TransactionType type, BigDecimal amount, String reference, Timestamp date) {
         this.id = id;
         this.account_number = account_number;
         this.type = type;
@@ -27,7 +28,7 @@ public class Transaction {
         result = prime * result + (int) (account_number ^ (account_number >>> 32));
         result = prime * result + ((type == null) ? 0 : type.hashCode());
         long temp;
-        temp = Double.doubleToLongBits(amount);
+        temp = amount.longValue();
         result = prime * result + (int) (temp ^ (temp >>> 32));
         result = prime * result + ((reference == null) ? 0 : reference.hashCode());
         result = prime * result + ((date == null) ? 0 : date.hashCode());
@@ -49,7 +50,7 @@ public class Transaction {
             return false;
         if (type != other.type)
             return false;
-        if (Double.doubleToLongBits(amount) != Double.doubleToLongBits(other.amount))
+        if (!amount.equals(other.amount))
             return false;
         if (reference == null) {
             if (other.reference != null)

@@ -110,7 +110,7 @@ public class DBConnection implements AutoCloseable {
             stmt.setLong(1, account.account_number);
             stmt.setInt(2, account.customer_id);
             stmt.setString(3, account.getType());
-            stmt.setDouble(4, account.balance);
+            stmt.setBigDecimal(4, account.balance);
             stmt.setDate(5, account.created_date);
             logger.debug("SQL: {}", stmt);
             if (stmt.executeUpdate() != 1) {
@@ -150,7 +150,7 @@ public class DBConnection implements AutoCloseable {
         logger.info("Updating account");
 
         try (var stmt = conn.prepareStatement(sql);) {
-            stmt.setDouble(1, account.balance);
+            stmt.setBigDecimal(1, account.balance);
             stmt.setLong(2, account.account_number);
             logger.debug("SQL: {}", stmt);
             if (stmt.executeUpdate() != 1) {
@@ -167,9 +167,9 @@ public class DBConnection implements AutoCloseable {
         try {
             switch (result.getString("account_type")) {
                 case "Current":
-                    return new CurrentAccount(result.getLong("account_number"), result.getInt("customer_id"), result.getDouble("balance"), result.getDate("created_date"));
+                    return new CurrentAccount(result.getLong("account_number"), result.getInt("customer_id"), result.getBigDecimal("balance"), result.getDate("created_date"));
                 case "Savings":
-                    return new SavingsAccount(result.getLong("account_number"), result.getInt("customer_id"), result.getDouble("balance"), result.getDate("created_date"));
+                    return new SavingsAccount(result.getLong("account_number"), result.getInt("customer_id"), result.getBigDecimal("balance"), result.getDate("created_date"));
                 default:
                     throw new DatabaseException("Invalid account type.");
             }
@@ -332,7 +332,7 @@ public class DBConnection implements AutoCloseable {
             stmt.setInt(1, transaction.id);
             stmt.setLong(2, transaction.account_number);
             stmt.setString(3, transaction.type.toString());
-            stmt.setDouble(4, transaction.amount);
+            stmt.setBigDecimal(4, transaction.amount);
             stmt.setString(5, transaction.reference);
             stmt.setTimestamp(6, transaction.date);
             logger.debug("SQL: {}", stmt);
@@ -383,7 +383,7 @@ public class DBConnection implements AutoCloseable {
                 default:
                     throw new DatabaseException("Unknown transaction type.");
             }
-            return new Transaction(result.getInt("transaction_id"), result.getLong("account_number"), type, result.getDouble("amount"), result.getString("transaction_reference"), result.getTimestamp("transaction_date"));
+            return new Transaction(result.getInt("transaction_id"), result.getLong("account_number"), type, result.getBigDecimal("amount"), result.getString("transaction_reference"), result.getTimestamp("transaction_date"));
         } catch (SQLException e) {
             throw new DatabaseException(e);
         }

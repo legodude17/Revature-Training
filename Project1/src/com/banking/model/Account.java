@@ -1,14 +1,15 @@
 package com.banking.model;
 
+import java.math.BigDecimal;
 import java.sql.Date;
 
 public abstract class Account {
     public long account_number;
     public int customer_id;
-    public double balance;
+    public BigDecimal balance;
     public Date created_date;
 
-    public Account(long account_number, int customer_id, double balance, Date created_date) {
+    public Account(long account_number, int customer_id, BigDecimal balance, Date created_date) {
         this.account_number = account_number;
         this.customer_id = customer_id;
         this.balance = balance;
@@ -24,7 +25,7 @@ public abstract class Account {
         result = prime * result + (int) (account_number ^ (account_number >>> 32));
         result = prime * result + customer_id;
         long temp;
-        temp = Double.doubleToLongBits(balance);
+        temp = balance.longValue();
         result = prime * result + (int) (temp ^ (temp >>> 32));
         result = prime * result + ((created_date == null) ? 0 : created_date.hashCode());
         result = prime * result + ((getType() == null) ? 0 : getType().hashCode());
@@ -44,7 +45,7 @@ public abstract class Account {
             return false;
         if (customer_id != other.customer_id)
             return false;
-        if (Double.doubleToLongBits(balance) != Double.doubleToLongBits(other.balance))
+        if (!balance.equals(other.balance))
             return false;
         if (created_date == null) {
             if (other.created_date != null)

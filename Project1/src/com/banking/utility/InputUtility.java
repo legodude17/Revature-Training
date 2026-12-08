@@ -1,5 +1,6 @@
 package com.banking.utility;
 
+import java.math.BigDecimal;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
@@ -33,11 +34,16 @@ public class InputUtility {
         }
     }
 
-    public double nextDouble(String prompt) {
+    public BigDecimal nextBigDecimal(String prompt) {
         while (true) {
             System.out.print(prompt + ": ");
             try {
-                double result = sc.nextDouble();
+                double answer = sc.nextDouble();
+                BigDecimal result = BigDecimal.valueOf(answer);
+                if (result.stripTrailingZeros().scale() > 2) {
+                    System.out.println("Invalid input. Please enter no more than 2 decimal places.");
+                    continue;
+                }
                 return result;
             } catch (InputMismatchException e) {
                 System.out.println("Invalid input. Please enter a number.");

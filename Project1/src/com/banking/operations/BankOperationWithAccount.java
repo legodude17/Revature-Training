@@ -1,5 +1,6 @@
 package com.banking.operations;
 
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
 import com.banking.database.DBConnection;
@@ -33,7 +34,7 @@ public abstract class BankOperationWithAccount extends BankOperation {
 
     protected abstract void execute_inner(DBConnection conn, Account account) throws InsufficientBalanceException, DatabaseException, InvalidAmountException;
 
-    protected void addTransaction(DBConnection conn, double amount, TransactionType type) throws DatabaseException {
+    protected void addTransaction(DBConnection conn, BigDecimal amount, TransactionType type) throws DatabaseException {
         Transaction newTransaction = new Transaction(
                 (int) AccountNumberGenerator.generateAccountNumber(),
                 accountNumber,

@@ -1,5 +1,6 @@
 package com.banking.operations;
 
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.LocalDate;
 import com.banking.database.DBConnection;
@@ -25,9 +26,9 @@ public class CreateAccountOperation extends BankOperation {
         Account newAccount;
         long accountNumber = AccountNumberGenerator.generateAccountNumber();
         if (accountType) {
-            newAccount = new CurrentAccount(accountNumber, customerId, 0, Date.valueOf(LocalDate.now()));
+            newAccount = new CurrentAccount(accountNumber, customerId, BigDecimal.ZERO, Date.valueOf(LocalDate.now()));
         } else {
-            newAccount = new SavingsAccount(accountNumber, customerId, 0, Date.valueOf(LocalDate.now()));
+            newAccount = new SavingsAccount(accountNumber, customerId, BigDecimal.ZERO, Date.valueOf(LocalDate.now()));
         }
 
         conn.insertAccount(newAccount);
