@@ -55,7 +55,7 @@ public class TestOperations {
     void testCreateCustomer() throws InvalidAccountException, InsufficientBalanceException, InvalidCustomerException, DatabaseException, InvalidAmountException {
         when(input.nextLine(anyString())).thenReturn("John", "john@mail.com", "111-111-1111");
         BankOperations.CREATE_CUSTOMER.getInput(input);
-        verify(input, times(3)).nextLine();
+        verify(input, times(3)).nextLine(anyString());
         BankOperations.CREATE_CUSTOMER.execute(conn);
 
         // The operation generates a random id, so capture the customer instead of matching by equals
@@ -122,7 +122,7 @@ public class TestOperations {
         when(conn.queryCustomer(5)).thenReturn(null);
         BankOperations.VIEW_CUSTOMER_DETAILS.getInput(input);
         verify(input).nextInt(anyString());
-        assertThrows(InvalidAccountException.class, () -> BankOperations.VIEW_CUSTOMER_DETAILS.execute(conn));
+        assertThrows(InvalidCustomerException.class, () -> BankOperations.VIEW_CUSTOMER_DETAILS.execute(conn));
         verify(conn).queryCustomer(5);
     }
 
@@ -156,7 +156,7 @@ public class TestOperations {
         when(input.nextDouble(anyString())).thenReturn(-5.0);
         when(conn.queryAccount(123)).thenReturn(account);
         BankOperations.DEPOSIT.getInput(input);
-        BankOperations.DEPOSIT.execute(conn);
+        assertThrows(InvalidAmountException.class, () -> BankOperations.DEPOSIT.execute(conn));
 
         assertEquals(100, account.balance);
         verify(conn, never()).insertTransaction(any());
