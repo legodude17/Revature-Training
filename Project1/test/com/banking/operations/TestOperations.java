@@ -15,10 +15,8 @@ import static org.mockito.Mockito.when;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.math.BigDecimal;
-import java.sql.Date;
-import java.sql.Timestamp;
-import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -98,7 +96,7 @@ public class TestOperations {
         assertTrue(a instanceof CurrentAccount);
         assertEquals(42, a.customer_id);
         assertAmount("0", a.balance);
-        assertEquals(Date.valueOf(LocalDate.now()), a.created_date);
+        assertEquals(LocalDate.now(), a.created_date);
     }
 
     @Test
@@ -155,7 +153,7 @@ public class TestOperations {
 
     @Test
     void testDeposit() throws BankingException, DatabaseException {
-        Account account = new CurrentAccount(123, 1, bd("100"), Date.valueOf(LocalDate.now()));
+        Account account = new CurrentAccount(123, 1, bd("100"), LocalDate.now());
         when(input.nextLong(anyString())).thenReturn(123L);
         when(input.nextBigDecimal(anyString())).thenReturn(bd("50.0"));
         when(conn.queryAccount(123)).thenReturn(account);
@@ -176,7 +174,7 @@ public class TestOperations {
 
     @Test
     void testDepositNonPositiveAmount() throws BankingException, DatabaseException {
-        Account account = new CurrentAccount(123, 1, bd("100"), Date.valueOf(LocalDate.now()));
+        Account account = new CurrentAccount(123, 1, bd("100"), LocalDate.now());
         when(input.nextLong(anyString())).thenReturn(123L);
         when(input.nextBigDecimal(anyString())).thenReturn(bd("-5.0"));
         when(conn.queryAccount(123)).thenReturn(account);
@@ -202,7 +200,7 @@ public class TestOperations {
 
     @Test
     void testWithdraw() throws BankingException, DatabaseException {
-        Account account = new CurrentAccount(123, 1, bd("100"), Date.valueOf(LocalDate.now()));
+        Account account = new CurrentAccount(123, 1, bd("100"), LocalDate.now());
         when(input.nextLong(anyString())).thenReturn(123L);
         when(input.nextBigDecimal(anyString())).thenReturn(bd("40.0"));
         when(conn.queryAccount(123)).thenReturn(account);
@@ -222,7 +220,7 @@ public class TestOperations {
 
     @Test
     void testWithdrawInsufficientFunds() throws DatabaseException {
-        Account account = new CurrentAccount(123, 1, bd("10"), Date.valueOf(LocalDate.now()));
+        Account account = new CurrentAccount(123, 1, bd("10"), LocalDate.now());
         when(input.nextLong(anyString())).thenReturn(123L);
         when(input.nextBigDecimal(anyString())).thenReturn(bd("40.0"));
         when(conn.queryAccount(123)).thenReturn(account);
@@ -245,7 +243,7 @@ public class TestOperations {
 
     @Test
     void testWithdrawNonPositiveAmount() throws DatabaseException {
-        Account account = new CurrentAccount(123, 1, bd("100"), Date.valueOf(LocalDate.now()));
+        Account account = new CurrentAccount(123, 1, bd("100"), LocalDate.now());
         when(input.nextLong(anyString())).thenReturn(123L);
         when(conn.queryAccount(123)).thenReturn(account);
 
@@ -265,7 +263,7 @@ public class TestOperations {
 
     @Test
     void testCheckBalance() throws BankingException, DatabaseException {
-        Account account = new SavingsAccount(123, 1, bd("100"), Date.valueOf(LocalDate.now()));
+        Account account = new SavingsAccount(123, 1, bd("100"), LocalDate.now());
         when(input.nextLong(anyString())).thenReturn(123L);
         when(conn.queryAccount(123)).thenReturn(account);
         BankOperations.CHECK_BALANCE.getInput(input);
@@ -290,8 +288,8 @@ public class TestOperations {
 
     @Test
     void testTransfer() throws BankingException, DatabaseException {
-        Account from = new CurrentAccount(1, 1, bd("100"), Date.valueOf(LocalDate.now()));
-        Account to = new SavingsAccount(2, 2, bd("20"), Date.valueOf(LocalDate.now()));
+        Account from = new CurrentAccount(1, 1, bd("100"), LocalDate.now());
+        Account to = new SavingsAccount(2, 2, bd("20"), LocalDate.now());
         when(input.nextLong(anyString())).thenReturn(1L, 2L);
         when(input.nextBigDecimal(anyString())).thenReturn(bd("30.0"));
         when(conn.queryAccount(1)).thenReturn(from);
@@ -325,7 +323,7 @@ public class TestOperations {
         when(input.nextLong(anyString())).thenReturn(1L, 2L);
         when(input.nextBigDecimal(anyString())).thenReturn(bd("30.0"));
         when(conn.queryAccount(1)).thenReturn(null);
-        when(conn.queryAccount(2)).thenReturn(new SavingsAccount(2, 2, bd("20"), Date.valueOf(LocalDate.now())));
+        when(conn.queryAccount(2)).thenReturn(new SavingsAccount(2, 2, bd("20"), LocalDate.now()));
         BankOperations.TRANSFER.getInput(input);
 
         assertThrows(InvalidAccountException.class, () -> BankOperations.TRANSFER.execute(conn));
@@ -334,7 +332,7 @@ public class TestOperations {
 
     @Test
     void testTransferInvalidReceiver() throws DatabaseException {
-        Account from = new CurrentAccount(1, 1, bd("100"), Date.valueOf(LocalDate.now()));
+        Account from = new CurrentAccount(1, 1, bd("100"), LocalDate.now());
         when(input.nextLong(anyString())).thenReturn(1L, 2L);
         when(input.nextBigDecimal(anyString())).thenReturn(bd("30.0"));
         when(conn.queryAccount(1)).thenReturn(from);
@@ -348,7 +346,7 @@ public class TestOperations {
 
     @Test
     void testTransferSameAccount() throws DatabaseException {
-        Account acc = new CurrentAccount(1, 1, bd("100"), Date.valueOf(LocalDate.now()));
+        Account acc = new CurrentAccount(1, 1, bd("100"), LocalDate.now());
         when(input.nextLong(anyString())).thenReturn(1L, 1L);
         when(input.nextBigDecimal(anyString())).thenReturn(bd("30.0"));
         when(conn.queryAccount(1)).thenReturn(acc);
@@ -361,8 +359,8 @@ public class TestOperations {
 
     @Test
     void testTransferInsufficientFunds() throws DatabaseException {
-        Account from = new CurrentAccount(1, 1, bd("10"), Date.valueOf(LocalDate.now()));
-        Account to = new SavingsAccount(2, 2, bd("20"), Date.valueOf(LocalDate.now()));
+        Account from = new CurrentAccount(1, 1, bd("10"), LocalDate.now());
+        Account to = new SavingsAccount(2, 2, bd("20"), LocalDate.now());
         when(input.nextLong(anyString())).thenReturn(1L, 2L);
         when(input.nextBigDecimal(anyString())).thenReturn(bd("30.0"));
         when(conn.queryAccount(1)).thenReturn(from);
@@ -377,8 +375,8 @@ public class TestOperations {
 
     @Test
     void testTransferNonPositiveAmount() throws DatabaseException {
-        Account from = new CurrentAccount(1, 1, bd("100"), Date.valueOf(LocalDate.now()));
-        Account to = new SavingsAccount(2, 2, bd("20"), Date.valueOf(LocalDate.now()));
+        Account from = new CurrentAccount(1, 1, bd("100"), LocalDate.now());
+        Account to = new SavingsAccount(2, 2, bd("20"), LocalDate.now());
         when(input.nextLong(anyString())).thenReturn(1L, 2L, 1L, 2L);
         when(input.nextBigDecimal(anyString())).thenReturn(bd("0.0"), bd("-30.0"));
         when(conn.queryAccount(1)).thenReturn(from);
@@ -400,10 +398,10 @@ public class TestOperations {
 
     @Test
     void testViewTransactionHistory() throws BankingException, DatabaseException {
-        Account account = new CurrentAccount(123, 1, bd("100"), Date.valueOf(LocalDate.now()));
+        Account account = new CurrentAccount(123, 1, bd("100"), LocalDate.now());
         List<Transaction> history = List.of(
-                new Transaction(1, 123, TransactionType.DEPOSIT, bd("50.00"), null, Timestamp.from(Instant.now())),
-                new Transaction(2, 123, TransactionType.TRANSFER, bd("-10.00"), "ref-1", Timestamp.from(Instant.now())));
+                new Transaction(1, 123, TransactionType.DEPOSIT, bd("50.00"), null, LocalDateTime.now()),
+                new Transaction(2, 123, TransactionType.TRANSFER, bd("-10.00"), "ref-1", LocalDateTime.now()));
         when(input.nextLong(anyString())).thenReturn(123L);
         when(conn.queryAccount(123)).thenReturn(account);
         when(conn.queryTransactionsByAccount(123)).thenReturn(history);
@@ -427,8 +425,8 @@ public class TestOperations {
 
     @Test
     void testViewTransactionHistoryWithWithdrawal() throws BankingException, DatabaseException {
-        Account account = new CurrentAccount(123, 1, bd("100"), Date.valueOf(LocalDate.now()));
-        Timestamp now = Timestamp.from(Instant.now());
+        Account account = new CurrentAccount(123, 1, bd("100"), LocalDate.now());
+        LocalDateTime now = LocalDateTime.now();
         List<Transaction> history = List.of(
                 new Transaction(1, 123, TransactionType.DEPOSIT, bd("50.00"), null, now),
                 new Transaction(2, 123, TransactionType.WITHDRAWAL, bd("20.00"), null, now),
