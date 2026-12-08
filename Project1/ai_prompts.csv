@@ -1,0 +1,8 @@
+Objective,Prompt
+Create a scaffold of bank operations,"For each option in Main.main (except Exit), create a BankOperation subclass in operations and a reference to it in BankOperations."
+Setup Main scaffolding for deciding which operation,"Now add cases to the switch in main for each operation, that set the operation variable to the correct one from BankOperations"
+Set up the temporary DBConnection class using local lists,"DBConnection will eventually connect to a database. For now, create insert, query, and delete methods that refer to local lists. Do this for the Account, Customer, and Transaction classes in the model package"
+Add constructors to Model classes,"Refactor the code to add constructors (that take parameters for and then intialize all the fields) to all the classes in the model package, and then modify the places they are constructed to call those constructors."
+Fix Account equals and hashCode not considering type of account,"Modify hashCode and equals to include calls to `getType`"
+Create remaining tests (I made the first one),"Using the same structure as testCreateCustomer, create tests for the other operations"
+Find code smells,"List the code smells, ranked by impact. Do not rewrite yet."
