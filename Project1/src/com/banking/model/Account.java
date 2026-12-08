@@ -1,15 +1,15 @@
 package com.banking.model;
 
 import java.math.BigDecimal;
-import java.sql.Date;
+import java.time.LocalDate;
 
 public abstract class Account {
     public long account_number;
     public int customer_id;
     public BigDecimal balance;
-    public Date created_date;
+    public LocalDate created_date;
 
-    public Account(long account_number, int customer_id, BigDecimal balance, Date created_date) {
+    public Account(long account_number, int customer_id, BigDecimal balance, LocalDate created_date) {
         this.account_number = account_number;
         this.customer_id = customer_id;
         this.balance = balance;

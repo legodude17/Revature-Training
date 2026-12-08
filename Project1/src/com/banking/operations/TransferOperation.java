@@ -1,8 +1,7 @@
 package com.banking.operations;
 
 import java.math.BigDecimal;
-import java.sql.Timestamp;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
@@ -57,7 +56,7 @@ public class TransferOperation extends BankOperation {
         conn.updateAccount(toAccount);
 
         String reference = UUID.randomUUID().toString();
-        Timestamp now = Timestamp.from(Instant.now());
+        LocalDateTime now = LocalDateTime.now();
         conn.insertTransaction(new Transaction(
                 (int) AccountNumberGenerator.generateAccountNumber(), fromAccountNum, TransactionType.TRANSFER, amount.negate(), reference, now));
         conn.insertTransaction(new Transaction(

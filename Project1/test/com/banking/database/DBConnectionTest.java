@@ -10,12 +10,12 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
-import java.sql.Date;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -37,8 +37,8 @@ import com.banking.model.TransactionType;
  * db.cfg, so it is bypassed and the private JDBC connection is injected instead.
  */
 public class DBConnectionTest {
-    private static final Date DAY = Date.valueOf("2026-01-02");
-    private static final Timestamp TS = Timestamp.valueOf("2026-01-02 03:04:05");
+    private static final LocalDate DAY = LocalDate.parse("2026-01-02");
+    private static final LocalDateTime TS = LocalDateTime.parse("2026-01-02 03:04:05");
 
     private Connection jdbc;
     private DBConnection db;

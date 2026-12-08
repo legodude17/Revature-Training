@@ -1,8 +1,8 @@
 package com.banking.operations;
 
 import java.math.BigDecimal;
-import java.sql.Timestamp;
-import java.time.Instant;
+import java.time.LocalDateTime;
+
 import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
 import com.banking.exception.InsufficientBalanceException;
@@ -41,7 +41,7 @@ public abstract class BankOperationWithAccount extends BankOperation {
                 type,
                 amount,
                 null,
-                Timestamp.from(Instant.now()));
+                LocalDateTime.now());
 
         conn.insertTransaction(newTransaction);
     }

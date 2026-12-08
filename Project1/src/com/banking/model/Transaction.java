@@ -1,7 +1,7 @@
 package com.banking.model;
 
 import java.math.BigDecimal;
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 
 public class Transaction {
     public int id;
@@ -9,9 +9,9 @@ public class Transaction {
     public TransactionType type;
     public BigDecimal amount;
     public String reference;
-    public Timestamp date;
+    public LocalDateTime date;
 
-    public Transaction(int id, long account_number, TransactionType type, BigDecimal amount, String reference, Timestamp date) {
+    public Transaction(int id, long account_number, TransactionType type, BigDecimal amount, String reference, LocalDateTime date) {
         this.id = id;
         this.account_number = account_number;
         this.type = type;
