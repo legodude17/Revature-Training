@@ -4,11 +4,8 @@ import java.util.InputMismatchException;
 import java.util.Scanner;
 
 import com.banking.database.DBConnection;
+import com.banking.exception.BankingException;
 import com.banking.exception.DatabaseException;
-import com.banking.exception.InsufficientBalanceException;
-import com.banking.exception.InvalidAccountException;
-import com.banking.exception.InvalidAmountException;
-import com.banking.exception.InvalidCustomerException;
 import com.banking.operations.BankOperation;
 import com.banking.utility.InputUtility;
 
@@ -84,7 +81,7 @@ public class Main {
                     try {
                         operation.execute(conn);
                         conn.commit();
-                    } catch (InvalidAccountException | InsufficientBalanceException | InvalidCustomerException | DatabaseException | InvalidAmountException e) {
+                    } catch (BankingException | DatabaseException e) {
                         System.out.println(e.getMessage());
                         conn.rollback();
                     }
