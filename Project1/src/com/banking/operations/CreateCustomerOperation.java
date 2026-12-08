@@ -3,6 +3,7 @@ package com.banking.operations;
 import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
 import com.banking.model.Customer;
+import com.banking.utility.AccountNumberGenerator;
 import com.banking.utility.InputUtility;
 
 public class CreateCustomerOperation extends BankOperation {
@@ -20,7 +21,7 @@ public class CreateCustomerOperation extends BankOperation {
     @Override
     public void execute(DBConnection conn) throws DatabaseException {
         Customer newCustomer = new Customer(
-                (int) Math.round(Math.random() * 100000000),
+                (int) AccountNumberGenerator.generateAccountNumber(),
                 name,
                 email,
                 phone);

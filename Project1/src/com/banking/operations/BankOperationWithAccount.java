@@ -10,6 +10,7 @@ import com.banking.exception.InvalidAmountException;
 import com.banking.model.Account;
 import com.banking.model.Transaction;
 import com.banking.model.TransactionType;
+import com.banking.utility.AccountNumberGenerator;
 import com.banking.utility.InputUtility;
 
 public abstract class BankOperationWithAccount extends BankOperation {
@@ -34,7 +35,7 @@ public abstract class BankOperationWithAccount extends BankOperation {
 
     protected void addTransaction(DBConnection conn, double amount, TransactionType type) throws DatabaseException {
         Transaction newTransaction = new Transaction(
-                (int) Math.round(Math.random() * 10000000),
+                (int) AccountNumberGenerator.generateAccountNumber(),
                 accountNumber,
                 type,
                 amount,

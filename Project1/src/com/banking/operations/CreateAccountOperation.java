@@ -7,6 +7,7 @@ import com.banking.exception.DatabaseException;
 import com.banking.model.Account;
 import com.banking.model.CurrentAccount;
 import com.banking.model.SavingsAccount;
+import com.banking.utility.AccountNumberGenerator;
 import com.banking.utility.InputUtility;
 
 public class CreateAccountOperation extends BankOperation {
@@ -22,7 +23,7 @@ public class CreateAccountOperation extends BankOperation {
     @Override
     public void execute(DBConnection conn) throws DatabaseException {
         Account newAccount;
-        long accountNumber = Math.round(Math.random() * 10000000);
+        long accountNumber = AccountNumberGenerator.generateAccountNumber();
         if (accountType) {
             newAccount = new CurrentAccount(accountNumber, customerId, 0, Date.valueOf(LocalDate.now()));
         } else {

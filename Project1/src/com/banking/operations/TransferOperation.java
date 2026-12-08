@@ -11,6 +11,7 @@ import com.banking.exception.InvalidAmountException;
 import com.banking.model.Account;
 import com.banking.model.Transaction;
 import com.banking.model.TransactionType;
+import com.banking.utility.AccountNumberGenerator;
 import com.banking.utility.InputUtility;
 
 public class TransferOperation extends BankOperation {
@@ -57,9 +58,9 @@ public class TransferOperation extends BankOperation {
         String reference = UUID.randomUUID().toString();
         Timestamp now = Timestamp.from(Instant.now());
         conn.insertTransaction(new Transaction(
-                (int) Math.round(Math.random() * 10000000), fromAccountNum, TransactionType.TRANSFER, -amount, reference, now));
+                (int) AccountNumberGenerator.generateAccountNumber(), fromAccountNum, TransactionType.TRANSFER, -amount, reference, now));
         conn.insertTransaction(new Transaction(
-                (int) Math.round(Math.random() * 10000000), toAccountNum, TransactionType.TRANSFER, amount, reference, now));
+                (int) AccountNumberGenerator.generateAccountNumber(), toAccountNum, TransactionType.TRANSFER, amount, reference, now));
         System.out.printf("Transferred %.2f from %d to %d. Ref: %s%n", amount, fromAccountNum, toAccountNum, reference);
     }
 }
