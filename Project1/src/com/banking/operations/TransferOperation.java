@@ -3,8 +3,6 @@ package com.banking.operations;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.UUID;
-import java.util.Scanner;
-
 import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
 import com.banking.exception.InsufficientBalanceException;
