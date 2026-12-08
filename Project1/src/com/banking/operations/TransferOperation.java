@@ -9,6 +9,7 @@ import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.InvalidAccountException;
+import com.banking.exception.InvalidAmountException;
 import com.banking.model.Account;
 import com.banking.model.Transaction;
 import com.banking.model.TransactionType;
@@ -34,7 +35,7 @@ public class TransferOperation extends BankOperation {
     }
 
     @Override
-    public void execute(DBConnection conn) throws InvalidAccountException, InsufficientBalanceException, DatabaseException {
+    public void execute(DBConnection conn) throws InvalidAccountException, InsufficientBalanceException, DatabaseException, InvalidAmountException {
         Account fromAccount = conn.queryAccount(fromAccountNum);
         if (fromAccount == null) {
             throw new InvalidAccountException("Invalid sender account.");
@@ -47,6 +48,10 @@ public class TransferOperation extends BankOperation {
 
         if (fromAccountNum == toAccountNum) {
             throw new InvalidAccountException("Cannot transfer between the same account.");
+        }
+
+        if (amount <= 0) {
+            throw new InvalidAmountException("Can only transfer positive amount.");
         }
 
         if (fromAccount.balance < amount) {

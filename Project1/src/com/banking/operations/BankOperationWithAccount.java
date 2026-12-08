@@ -8,6 +8,7 @@ import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.InvalidAccountException;
+import com.banking.exception.InvalidAmountException;
 import com.banking.model.Account;
 import com.banking.model.Transaction;
 import com.banking.model.TransactionType;
@@ -23,7 +24,7 @@ public abstract class BankOperationWithAccount extends BankOperation {
     }
 
     @Override 
-    public void execute(DBConnection conn) throws InvalidAccountException, InsufficientBalanceException, DatabaseException {
+    public void execute(DBConnection conn) throws InvalidAccountException, InsufficientBalanceException, DatabaseException, InvalidAmountException {
         Account account = conn.queryAccount(accountNumber);
         if (account == null) {
             throw new InvalidAccountException("Invalid account number");
@@ -32,7 +33,7 @@ public abstract class BankOperationWithAccount extends BankOperation {
         execute_inner(conn, account);
     }
 
-    protected abstract void execute_inner(DBConnection conn, Account account) throws InsufficientBalanceException, DatabaseException;
+    protected abstract void execute_inner(DBConnection conn, Account account) throws InsufficientBalanceException, DatabaseException, InvalidAmountException;
 
     protected void addTransaction(DBConnection conn, double amount, TransactionType type) throws DatabaseException {
         Transaction newTransaction = new Transaction(
