@@ -174,6 +174,7 @@ public class DBConnection implements AutoCloseable {
                     throw new DatabaseException("Invalid account type.");
             }
         } catch (SQLException e) {
+            logger.error("Failed to parse account from row", e);
             throw new DatabaseException(e);
         }
     }
@@ -280,8 +281,9 @@ public class DBConnection implements AutoCloseable {
 
     private Customer customerFromRow(ResultSet result) throws DatabaseException {
         try {
-            return new Customer(result.getInt("customer_id"), result.getString("customer_name"), result.getString("email"), result.getString("phone"));
+            return new Customer(result.getInt("customer_id"), result.getString("customer_name"), result.getString("email"), result.getString("phone_number"));
         } catch (SQLException e) {
+            logger.error("Failed to parse customer row", e);
             throw new DatabaseException(e);
         }
     }
@@ -406,6 +408,7 @@ public class DBConnection implements AutoCloseable {
             }
             return new Transaction(result.getInt("transaction_id"), result.getLong("account_number"), type, result.getBigDecimal("amount"), result.getString("transaction_reference"), result.getTimestamp("transaction_date").toLocalDateTime());
         } catch (SQLException e) {
+            logger.error("Failed to parse transaction row", e);
             throw new DatabaseException(e);
         }
     }
