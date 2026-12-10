@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Todo App</title>
+        <link rel="stylesheet" href="./style.css">
+    </head>
+    <body>
+        <div id="app">
+            <h1>Task Manager</h1>
+            <input type="text" id="taskName" minlength="1" maxlength="25">
+            <button type="button" id="addTask">Add Task</button>
+            <p id="message"></p>
+            <div id="taskList">
+                <div class="task unfinished">
+                    <p class="task-name">Finish the app</p>
+                    <button class="done">Done</button>
+                    <button class="remove">Delete</button>
+                </div>
+            </div>
+        </div>
+        <script src="./script.js"></script>
+    </body>
+</html>

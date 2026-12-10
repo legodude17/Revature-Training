@@ -1,0 +1,53 @@
+body {
+    background-color: black;
+    color: white;
+}
+
+#app {
+    margin: 15px;
+}
+
+#message {
+    color: red;
+}
+
+.hidden {
+    display: none;
+}
+
+#taskList {
+    display: flex;
+    flex-direction: column;
+    width: 50%;
+}
+
+.task {
+    padding: 3px 5px;
+    margin: 3px 5px;
+    border: 5px solid lightgray;
+    border-radius: 20px;
+    display: flex;
+}
+
+.finished {
+    color: darkgray;
+}
+
+.finished > .task-name {
+    text-decoration: line-through;
+}
+
+.task-name {
+    flex-grow: 1;
+    font-size: large;
+}
+
+.done {
+    flex-grow: 0;
+    margin: 5px 15px 5px 0;
+}
+
+.remove {
+    flex-grow: 0;
+    margin: 5px 0 5px 0;
+}
