@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Javascript DOM Manipulation</title>
+    </head>
+    <body>
+        <div id="main">
+            <h1 id="title">Hello World!</h1>
+            <p id="hint">This is a simple paragraph.</p>
+
+            <button type="button" onclick="insertElement()">Insert Element</button>
+            <button type="button" onclick="getElement()">Get Element</button>
+            <button type="button" onclick="setElement()">Set Element</button>
+            <button type="button" onclick="removeElement()">Remove Element</button>
+        </div>
+        <script>
+            function insertElement() {
+                let newDiv = document.createElement("div");
+                let newContent = document.createTextNode("Hello, how are you?");
+                newDiv.appendChild(newContent);
+
+                let currDiv = document.getElementById("main");
+                document.body.appendChild(newDiv, currDiv);
+            }
+
+            function getElement() {
+                let mainDiv = document.getElementById("main");
+                let content = mainDiv.innerHTML;
+                let text = mainDiv.textContent;
+                console.log("Inner HTML:", content);
+                console.log("Text Content:", text);
+
+                alert(content);
+                alert(text);
+            }
+
+            function setElement() {
+                let mainDiv = document.getElementById("main");
+                // mainDiv.innerHTML = "<p>Fine, thank you</p>";
+
+                mainDiv.insertAdjacentHTML("afterend", "<p>Fine, thank you</p>");
+
+                // let pEl = document.getElementById("hint");
+                // pEl.textContent = "Fine, thank you";
+            }
+
+            function removeElement() {
+                let mainDiv = document.getElementById("main");
+                let hintP = document.getElementById("hint");
+                mainDiv.removeChild(hintP);
+            }
+        </script>
+    </body>
+</html>
