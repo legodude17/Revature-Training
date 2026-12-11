@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>JSON Demo</title>
+    </head>
+    <body>
+        <h2>Login Form</h2>
+
+        Username:
+        <input type="text" id="username">
+        <br><br>
+
+        Password:
+        <input type="password" id="password">
+        <br><br>
+
+        <button onclick="login()">Login</button>
+
+        <h3 id="result"></h3>
+
+        <script>
+            function login() {
+                // Get data from for
+                let username = document.getElementById("username").value;
+                let password = document.getElementById("password").value;
+                // Create js object from form values
+                let user = { username, password };
+                // Convert to JSON
+                let jsonData = JSON.stringify(user);
+                console.log("JSON string:", jsonData);
+
+                let parseData = JSON.parse(jsonData);
+                console.log(parseData);
+
+                if (parseData.username === "admin" && parseData.password === "123") {
+                    document.getElementById("result").textContent = `Login successful. Welcome ${parseData.username}!`;
+                } else {
+                    document.getElementById("result").textContent = "Invalid username and password."
+                }
+            }
+        </script>
+    </body>
+</html>
