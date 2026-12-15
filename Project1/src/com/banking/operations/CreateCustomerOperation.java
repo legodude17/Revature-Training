@@ -27,6 +27,9 @@ public class CreateCustomerOperation extends BankOperation {
         if (email.contains(" ")) {
             throw new InvalidCustomerException("Email cannot contain spaces");
         }
+        if (!email.contains("@")) {
+            throw new InvalidCustomerException("Email must contain an @.");
+        }
         if (phone.length() > 15) {
             throw new InvalidCustomerException("Phone number must not be longer than 15 characters");
         }
