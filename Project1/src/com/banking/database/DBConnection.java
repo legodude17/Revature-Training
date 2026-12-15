@@ -414,13 +414,34 @@ public class DBConnection implements AutoCloseable {
     }
 
     public List<Transaction> queryTransactionsByAccount(long accountNumber) throws DatabaseException {
-        String sql = "SELECT * FROM transactions WHERE account_number = ?";
+        String sql = "SELECT * FROM transactions WHERE account_number = ? ORDER BY transaction_date ASC";
 
         logger.info("Querying transactions for account {}", accountNumber);
 
         List<Transaction> transactions = new ArrayList<>();
         try (var stmt = conn.prepareStatement(sql);) {
             stmt.setLong(1, accountNumber);
+            logger.debug("SQL: {}", stmt);
+            try (ResultSet result = stmt.executeQuery();) {
+                while (result.next()) {
+                    transactions.add(transactionFromRow(result));
+                }
+            }
+        } catch (SQLException e) {
+            logger.error("Failed to query transactions by account", e);
+            throw new DatabaseException(e);
+        }
+        return transactions;
+    }
+
+    public List<Transaction> queryTransactionsByReference(String reference) throws DatabaseException {
+        String sql = "SELECT * FROM transactions WHERE transaction_reference = ?";
+
+        logger.info("Querying transactions for reference {}", reference);
+
+        List<Transaction> transactions = new ArrayList<>();
+        try (var stmt = conn.prepareStatement(sql);) {
+            stmt.setString(1, reference);
             logger.debug("SQL: {}", stmt);
             try (ResultSet result = stmt.executeQuery();) {
                 while (result.next()) {

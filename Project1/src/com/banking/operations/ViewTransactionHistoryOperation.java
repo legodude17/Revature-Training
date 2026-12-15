@@ -13,13 +13,33 @@ public class ViewTransactionHistoryOperation extends BankOperationWithAccount {
     protected void execute_inner(DBConnection conn, Account account) throws DatabaseException {
         var transactions = conn.queryTransactionsByAccount(accountNumber);
         for (Transaction transaction : transactions) {
-            System.out.println("Date: " + transaction.date);
-            System.out.println("Type: " + transaction.type);
-            System.out.println("Amount: " + transaction.amount);
-            if (transaction.reference != null) {
-                System.out.println("Ref: " + transaction.reference);
+            switch (transaction.type) {
+                case DEPOSIT:
+                    System.out.println("You deposited " + transaction + " into " + transaction.account_number + " on " + transaction.date + ".");
+                    break;
+                case TRANSFER:
+                    var sides = conn.queryTransactionsByReference(transaction.reference);
+                    Transaction send, recieve;
+                    if (sides.get(0).amount.compareTo(BigDecimal.ZERO) > 0) {
+                        send = sides.get(1);
+                        recieve = sides.get(0);
+                    } else {
+                        send = sides.get(0);
+                        recieve = sides.get(1);
+                    }
+                    if (send.equals(transaction)) {
+                        System.out.println("You sent " + recieve.amount + " from " + send.account_number + " to " + recieve.account_number + " on " + send.date + ".");
+                    } else {
+                        System.out.println("You recieved " + recieve.amount + " in " + recieve.account_number + " from " + send.account_number + " on " + recieve.date + ".");
+                    }
+                    break;
+                case WITHDRAWAL:
+                    System.out.println("You withdrew " + transaction.amount + " from " + transaction.account_number + " on " + transaction.date + ".");
+                    break;
+                default:
+                    System.out.println("Invalid transaction. Please contact support.");
+                    break;
             }
-            System.out.println();
         }
 
         BigDecimal totalIn = transactions.stream()
