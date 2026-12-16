@@ -37,7 +37,7 @@ public class DBConnection implements AutoCloseable {
     public DBConnection() throws DatabaseException {
         String url, user, pswd;
         logger.info("Initializing connection");
-        try (var in = new FileInputStream("db.cfg"); Scanner sc = new Scanner(in);) {
+        try (var in = ClassLoader.getSystemResourceAsStream("db.cfg"); var sc = new Scanner(in)) {
             url = sc.nextLine();
             user = sc.nextLine();
             pswd = sc.nextLine();
