@@ -1,6 +1,7 @@
 package com.banking.operations;
 
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
 
 import com.banking.database.DBConnection;
 import com.banking.exception.DatabaseException;
@@ -12,10 +13,12 @@ public class ViewTransactionHistoryOperation extends BankOperationWithAccount {
     @Override
     protected void execute_inner(DBConnection conn, Account account) throws DatabaseException {
         var transactions = conn.queryTransactionsByAccount(accountNumber);
+        var time = DateTimeFormatter.ISO_LOCAL_TIME;
+        var date = DateTimeFormatter.ISO_DATE;
         for (Transaction transaction : transactions) {
             switch (transaction.type) {
                 case DEPOSIT:
-                    System.out.println("You deposited " + transaction + " into " + transaction.account_number + " on " + transaction.date + ".");
+                    System.out.println("You deposited $" + transaction.amount + " into " + transaction.account_number + " at " + transaction.date.format(time) + " on " + transaction.date.format(date) + ".");
                     break;
                 case TRANSFER:
                     var sides = conn.queryTransactionsByReference(transaction.reference);
@@ -28,13 +31,13 @@ public class ViewTransactionHistoryOperation extends BankOperationWithAccount {
                         recieve = sides.get(1);
                     }
                     if (send.equals(transaction)) {
-                        System.out.println("You sent " + recieve.amount + " from " + send.account_number + " to " + recieve.account_number + " on " + send.date + ".");
+                        System.out.println("You sent $" + recieve.amount + " from " + send.account_number + " to " + recieve.account_number + " at " + transaction.date.format(time) + " on " + transaction.date.format(date) + ".");
                     } else {
-                        System.out.println("You recieved " + recieve.amount + " in " + recieve.account_number + " from " + send.account_number + " on " + recieve.date + ".");
+                        System.out.println("You recieved $" + recieve.amount + " in " + recieve.account_number + " from " + send.account_number + " at " + transaction.date.format(time) + " on " + transaction.date.format(date) + ".");
                     }
                     break;
                 case WITHDRAWAL:
-                    System.out.println("You withdrew " + transaction.amount + " from " + transaction.account_number + " on " + transaction.date + ".");
+                    System.out.println("You withdrew $" + transaction.amount + " from " + transaction.account_number + " " + transaction.date.format(time) + " on " + transaction.date.format(date) + ".");
                     break;
                 default:
                     System.out.println("Invalid transaction. Please contact support.");
