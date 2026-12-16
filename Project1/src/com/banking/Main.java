@@ -14,12 +14,13 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         InputUtility input = new InputUtility(scanner);
 
+        System.out.println("====================================");
+        System.out.println("       BANKING MANAGEMENT SYSTEM");
+        System.out.println("====================================");
+        System.out.println();
+
         mainLoop: while (true) {
             try {
-                System.out.println("====================================");
-                System.out.println("       BANKING MANAGEMENT SYSTEM");
-                System.out.println("====================================");
-                System.out.println();
                 System.out.println("1. Create Customer");
                 System.out.println("2. Create Bank Account");
                 System.out.println("3. View Customer Details");
