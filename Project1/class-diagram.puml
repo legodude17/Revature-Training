@@ -1,0 +1,136 @@
+@startuml
+title Banking Management System
+set separator none
+left to right direction
+hide empty members
+
+package "com.banking" {
+  class Main {
+    +{static} main(args: String[])
+  }
+
+  class BankOperations {
+    +{static} CREATE_CUSTOMER: BankOperation
+    +{static} CREATE_ACCOUNT: BankOperation
+    +{static} VIEW_CUSTOMER_DETAILS: BankOperation
+    +{static} DEPOSIT: BankOperation
+    +{static} WITHDRAW: BankOperation
+    +{static} CHECK_BALANCE: BankOperation
+    +{static} TRANSFER: BankOperation
+    +{static} VIEW_TRANSACTION_HISTORY: BankOperation
+  }
+}
+
+package "com.banking.operations" {
+  abstract class BankOperation {
+    +{abstract} getInput(input: InputUtility)
+    +{abstract} execute(conn: DBConnection)
+  }
+
+  abstract class BankOperationWithAccount {
+    #accountNumber: long
+    +getInput(input: InputUtility)
+    +execute(conn: DBConnection)
+    #{abstract} execute_inner(conn: DBConnection, account: Account)
+    #addTransaction(conn: DBConnection, amount: BigDecimal, type: TransactionType)
+  }
+
+  class CreateCustomerOperation
+  class CreateAccountOperation
+  class ViewCustomerDetailsOperation
+  class DepositOperation
+  class WithdrawOperation
+  class CheckBalanceOperation
+  class TransferOperation
+  class ViewTransactionHistoryOperation
+}
+
+package "com.banking.database" {
+  class DBConnection {
+    +commit()
+    +rollback()
+    +close()
+    +insertCustomer(customer: Customer)
+    +queryCustomer(id: int): Customer
+    +insertAccount(account: Account)
+    +queryAccount(accountNumber: long): Account
+    +updateAccount(account: Account)
+    +insertTransaction(transaction: Transaction)
+    +queryTransactionsByAccount(accountNumber: long): List<Transaction>
+  }
+}
+
+package "com.banking.model" {
+  class Customer {
+    +id: int
+    +name: String
+    +email: String
+    +phone: String
+  }
+
+  abstract class Account {
+    +account_number: long
+    +customer_id: int
+    +balance: BigDecimal
+    +{abstract} getType(): String
+  }
+
+  class SavingsAccount
+  class CurrentAccount
+
+  class Transaction {
+    +id: int
+    +account_number: long
+    +type: TransactionType
+    +amount: BigDecimal
+    +reference: String
+  }
+
+  enum TransactionType {
+    DEPOSIT
+    WITHDRAWAL
+    TRANSFER
+  }
+}
+
+package "com.banking.utility" {
+  class InputUtility {
+    +nextLine(prompt: String): String
+    +nextInt(prompt: String): int
+    +nextLong(prompt: String): long
+    +nextBigDecimal(prompt: String): BigDecimal
+    +nextBoolean(prompt: String): boolean
+  }
+
+  class AccountNumberGenerator {
+    +{static} generateAccountNumber(): long
+  }
+}
+
+' Inheritance
+BankOperation <|-- CreateCustomerOperation
+BankOperation <|-- CreateAccountOperation
+BankOperation <|-- ViewCustomerDetailsOperation
+BankOperation <|-- TransferOperation
+BankOperation <|-- BankOperationWithAccount
+BankOperationWithAccount <|-- DepositOperation
+BankOperationWithAccount <|-- WithdrawOperation
+BankOperationWithAccount <|-- CheckBalanceOperation
+BankOperationWithAccount <|-- ViewTransactionHistoryOperation
+
+Account <|-- SavingsAccount
+Account <|-- CurrentAccount
+
+' Dependencies and associations
+Main ..> BankOperations : selects from
+Main ..> DBConnection : creates
+Main ..> InputUtility : creates
+BankOperation ..> DBConnection : uses
+BankOperation ..> InputUtility : uses
+DBConnection ..> Account : stores
+DBConnection ..> Customer : stores
+DBConnection ..> Transaction : stores
+Customer "1" -- "*" Account
+Account "1" -- "*" Transaction
+Transaction --> TransactionType
+@enduml

@@ -1,0 +1,69 @@
+@startuml
+title Banking Management System
+set separator none
+left to right direction
+hide empty members
+
+class Main {
+  +{static} main(args: String[])
+}
+
+class BankOperations {
+  +{static} CREATE_CUSTOMER: BankOperation
+  +{static} CREATE_ACCOUNT: BankOperation
+  +{static} VIEW_CUSTOMER_DETAILS: BankOperation
+  +{static} DEPOSIT: BankOperation
+  +{static} WITHDRAW: BankOperation
+  +{static} CHECK_BALANCE: BankOperation
+  +{static} TRANSFER: BankOperation
+  +{static} VIEW_TRANSACTION_HISTORY: BankOperation
+}
+
+
+abstract class BankOperation {
+  +{abstract} getInput(input: InputUtility)
+  +{abstract} execute(conn: DBConnection)
+}
+
+abstract class BankOperationWithAccount {
+  #accountNumber: long
+  +getInput(input: InputUtility)
+  +execute(conn: DBConnection)
+  #{abstract} execute_inner(conn: DBConnection, account: Account)
+  #addTransaction(conn: DBConnection, amount: BigDecimal, type: TransactionType)
+}
+
+class CreateCustomerOperation
+class CreateAccountOperation
+class ViewCustomerDetailsOperation
+class DepositOperation
+class WithdrawOperation
+class CheckBalanceOperation
+class TransferOperation
+class ViewTransactionHistoryOperation
+
+
+' Each BankOperations field to the class it holds
+BankOperations::CREATE_CUSTOMER --> CreateCustomerOperation
+BankOperations::CREATE_ACCOUNT --> CreateAccountOperation
+BankOperations::VIEW_CUSTOMER_DETAILS --> ViewCustomerDetailsOperation
+BankOperations::DEPOSIT --> DepositOperation
+BankOperations::WITHDRAW --> WithdrawOperation
+BankOperations::CHECK_BALANCE --> CheckBalanceOperation
+BankOperations::TRANSFER --> TransferOperation
+BankOperations::VIEW_TRANSACTION_HISTORY --> ViewTransactionHistoryOperation
+
+' Inheritance
+BankOperation <|-- CreateCustomerOperation
+BankOperation <|-- CreateAccountOperation
+BankOperation <|-- ViewCustomerDetailsOperation
+BankOperation <|-- TransferOperation
+BankOperation <|-- BankOperationWithAccount
+BankOperationWithAccount <|-- DepositOperation
+BankOperationWithAccount <|-- WithdrawOperation
+BankOperationWithAccount <|-- CheckBalanceOperation
+BankOperationWithAccount <|-- ViewTransactionHistoryOperation
+
+' Dependencies and associations
+Main ..> BankOperations : selects from
+@enduml

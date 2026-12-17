@@ -1,0 +1,23 @@
+@startuml
+title Banking Management System
+set separator none
+left to right direction
+hide empty members
+
+package "com.banking.exception" {
+  class Exception <<java.lang>>
+  class BankingException
+  class DatabaseException
+  class InsufficientBalanceException
+  class InvalidAccountException
+  class InvalidAmountException
+  class InvalidCustomerException
+}
+
+Exception <|-- BankingException
+Exception <|-- DatabaseException
+BankingException <|-- InsufficientBalanceException
+BankingException <|-- InvalidAccountException
+BankingException <|-- InvalidAmountException
+BankingException <|-- InvalidCustomerException
+@enduml
