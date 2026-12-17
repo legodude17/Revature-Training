@@ -38,7 +38,7 @@ import com.banking.model.TransactionType;
  */
 public class DBConnectionTest {
     private static final LocalDate DAY = LocalDate.parse("2026-01-02");
-    private static final LocalDateTime TS = LocalDateTime.parse("2026-01-02 03:04:05");
+    private static final LocalDateTime TS = LocalDateTime.parse("2026-01-02T03:04:05");
 
     private Connection jdbc;
     private DBConnection db;
@@ -53,7 +53,7 @@ public class DBConnectionTest {
         jdbc.setAutoCommit(false);
         try (Statement s = jdbc.createStatement()) {
             s.execute("CREATE TABLE customers (customer_id INT PRIMARY KEY, customer_name VARCHAR(100), "
-                    + "email VARCHAR(100), phone VARCHAR(30))");
+                    + "email VARCHAR(100), phone_number VARCHAR(30))");
             s.execute("CREATE TABLE accounts (account_number BIGINT PRIMARY KEY, customer_id INT, "
                     + "account_type VARCHAR(20), balance DECIMAL(12, 2), created_date DATE)");
             s.execute("CREATE TABLE transactions (transaction_id INT PRIMARY KEY, account_number BIGINT, "

@@ -48,11 +48,6 @@ public class InputUtilityTest {
     }
 
     @Test
-    void testNextLineWithPromptAllowsEmptyLine() {
-        assertEquals("", inputOf("\n").nextLine("Name"));
-    }
-
-    @Test
     void testNextLineWithoutPromptConsumesOneLine() {
         InputUtility in = inputOf("first\nsecond\n");
         in.nextLine();

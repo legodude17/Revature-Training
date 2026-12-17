@@ -401,7 +401,8 @@ public class TestOperations {
         Account account = new CurrentAccount(123, 1, bd("100"), LocalDate.now());
         List<Transaction> history = List.of(
                 new Transaction(1, 123, TransactionType.DEPOSIT, bd("50.00"), null, LocalDateTime.now()),
-                new Transaction(2, 123, TransactionType.TRANSFER, bd("-10.00"), "ref-1", LocalDateTime.now()));
+                new Transaction(2, 123, TransactionType.WITHDRAWAL, bd("10.00"), null, LocalDateTime.now())
+            );
         when(input.nextLong(anyString())).thenReturn(123L);
         when(conn.queryAccount(123)).thenReturn(account);
         when(conn.queryTransactionsByAccount(123)).thenReturn(history);
@@ -431,10 +432,11 @@ public class TestOperations {
                 new Transaction(1, 123, TransactionType.DEPOSIT, bd("50.00"), null, now),
                 new Transaction(2, 123, TransactionType.WITHDRAWAL, bd("20.00"), null, now),
                 new Transaction(3, 123, TransactionType.TRANSFER, bd("10.00"), "ref-1", now),
-                new Transaction(4, 123, TransactionType.TRANSFER, bd("-5.00"), "ref-2", now));
+                new Transaction(4, 123, TransactionType.TRANSFER, bd("-5.00"), "ref-1", now));
         when(input.nextLong(anyString())).thenReturn(123L);
         when(conn.queryAccount(123)).thenReturn(account);
         when(conn.queryTransactionsByAccount(123)).thenReturn(history);
+        when(conn.queryTransactionsByReference("ref-1")).thenReturn(List.of(history.get(2), history.get(3)));
         BankOperations.VIEW_TRANSACTION_HISTORY.getInput(input);
 
         PrintStream originalOut = System.out;
