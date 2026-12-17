@@ -24,6 +24,9 @@ public class CreateCustomerOperation extends BankOperation {
         if (conn.queryCustomerByEmail(email) != null) {
             throw new InvalidCustomerException("Email already in use.");
         }
+        if (name.trim().length() <= 0) {
+        	throw new InvalidCustomerException("Name cannot be blank.");
+        }
         if (email.contains(" ")) {
             throw new InvalidCustomerException("Email cannot contain spaces");
         }
