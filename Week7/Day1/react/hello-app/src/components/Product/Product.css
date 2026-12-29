@@ -1,0 +1,46 @@
+/* Product component - Professional external stylesheet */
+
+.product {
+    width: 320px;
+    margin: 30px auto;
+    padding: 20px 24px;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    text-align: left;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.product-title {
+    margin: 0 0 18px;
+    font-size: 1.4rem;
+    color: #1E3A8A;
+    text-align: center;
+    font-weight: 600;
+}
+
+.product-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.product-item {
+    margin: 8px 0;
+    border-radius: 5px;
+    font-size: 1.05rem;
+    padding: 10px 12px;
+    color: #334155;
+    background-color: #F8FAFC;
+    border-left: 4px solid #94A3B8;
+    transition: background-color 0.2s ease;
+}
+
+/* Items starting with "A" */
+.product-item.highlight {
+    background-color: #DBEAFE;
+    color: #1E40AF;
+    border-left: 4px solid #2563EB;
+    font-weight: 600;
+}
