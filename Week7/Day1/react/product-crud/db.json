@@ -1,0 +1,29 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "pname": "Laptop",
+      "price": "550001"
+    },
+    {
+      "id": 2,
+      "pname": "Mobile",
+      "price": 25000
+    },
+    {
+      "pname": "Tablet",
+      "price": 3400,
+      "id": "3"
+    },
+    {
+      "pname": "tablet",
+      "price": 300,
+      "id": "4"
+    },
+    {
+      "pname": "Pocket Watch",
+      "price": "100",
+      "id": "gsSvK6k"
+    }
+  ]
+}
