@@ -12,7 +12,7 @@
 	<groupId>com.cts</groupId>
 	<artifactId>springrest-crud</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name />
+	<name>springrest-crud</name>
 	<description />
 	<url />
 	<licenses>
@@ -51,6 +51,14 @@
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
 			<version>3.3.1</version>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.dataformat</groupId>
+			<artifactId>jackson-dataformat-xml</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
 	</dependencies>
 
