@@ -1,0 +1,56 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "UseNativeQuery",
+            "request": "launch",
+            "mainClass": "com.cts.UseNativeQuery",
+            "projectName": "com.cts-hibernate-annotation-employee"
+        },
+        {
+            "type": "java",
+            "name": "UseCriteriaApi",
+            "request": "launch",
+            "mainClass": "com.cts.UseCriteriaApi",
+            "projectName": "com.cts-hibernate-annotation-employee"
+        },
+        {
+            "type": "java",
+            "name": "UseHQL",
+            "request": "launch",
+            "mainClass": "com.cts.UseHQL",
+            "projectName": "com.cts-hibernate-annotation-employee"
+        },
+        {
+            "type": "java",
+            "name": "UseData",
+            "request": "launch",
+            "mainClass": "com.cts.UseData",
+            "projectName": "com.cts-inheritance-singletablestrategy-entitymanager"
+        },
+        {
+            "type": "java",
+            "name": "Main",
+            "request": "launch",
+            "mainClass": "com.cts.Main",
+            "projectName": "com.cts-hibernate-product-crud"
+        },
+        {
+            "type": "java",
+            "name": "UseEmployee",
+            "request": "launch",
+            "mainClass": "com.cts.UseEmployee",
+            "projectName": "com.cts-hibernate-xml-employee"
+        },
+        {
+            "type": "java",
+            "name": "Spring Boot-SpringrestCrudApplication<com.cts-springrest-crud>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.cts.SpringrestCrudApplication",
+            "projectName": "com.cts-springrest-crud",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
