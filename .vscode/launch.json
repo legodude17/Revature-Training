@@ -2,6 +2,34 @@
     "configurations": [
         {
             "type": "java",
+            "name": "UseCriteriaApi",
+            "request": "launch",
+            "mainClass": "com.cts.UseCriteriaApi",
+            "projectName": "hibernate-annotation-employee"
+        },
+        {
+            "type": "java",
+            "name": "UseJPQL",
+            "request": "launch",
+            "mainClass": "com.cts.UseJPQL",
+            "projectName": "hibernate-annotation-employee"
+        },
+        {
+            "type": "java",
+            "name": "UseNativeQuery",
+            "request": "launch",
+            "mainClass": "com.cts.UseNativeQuery",
+            "projectName": "hibernate-annotation-employee"
+        },
+        {
+            "type": "java",
+            "name": "UseHQL",
+            "request": "launch",
+            "mainClass": "com.cts.UseHQL",
+            "projectName": "hibernate-annotation-employee"
+        },
+        {
+            "type": "java",
             "name": "UseNativeQuery",
             "request": "launch",
             "mainClass": "com.cts.UseNativeQuery",
